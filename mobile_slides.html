@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -388,7 +389,10 @@
     <!-- Slide 5: Multi-Platform Skills Integration -->
     <div class="slide">
         <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem;">官方 Skills 多平台接入指南</h2>
-        <p style="font-size: 0.95rem;">将 <span class="highlight">Anthropic 官方 Skills 仓库</span> 当作模板库，统一接入三大环境：</p>
+        <p style="font-size: 0.95rem;">将 <span class="highlight">Anthropic 官方 Skills 仓库</span> (<a
+                href="https://github.com/anthropics/skills/"
+                style="color: var(--accent-1); text-decoration: none;">https://github.com/anthropics/skills/</a>)
+            当作模板库，统一接入三大环境：</p>
 
         <ul style="list-style-type: none; padding: 0;">
             <li style="margin-bottom: 1.0rem;">
@@ -426,11 +430,14 @@
     <div class="slide">
         <h2>实战案例：提交信息生成器</h2>
         <h3 style="color: var(--accent-2); font-size: 1.1rem; margin-bottom: 0.5rem;">commit-message-generator</h3>
-        <p style="font-size: 0.9rem; margin-bottom: 1rem;">在生成提交信息或审查已暂存的更改时使用。<br>处理常规提交（Conventional Commits）格式、作用域检测以及破坏性变更说明。</p>
-        
-        <p style="font-size: 0.95rem; color: #fff; margin-bottom: 0.5rem;"><span class="highlight">自定义 SKILL.md 文件示例：</span></p>
+        <p style="font-size: 0.9rem; margin-bottom: 1rem;">在生成提交信息或审查已暂存的更改时使用。<br>处理常规提交（Conventional
+            Commits）格式、作用域检测以及破坏性变更说明。</p>
+
+        <p style="font-size: 0.95rem; color: #fff; margin-bottom: 0.5rem;"><span class="highlight">自定义 SKILL.md
+                文件示例：</span></p>
         <div class="glass-card" style="margin-top: 0; padding: 1rem;">
-            <pre style="color: #A5D6FF; font-family: monospace; font-size: 0.65rem; line-height: 1.4; white-space: pre-wrap;">---
+            <pre
+                style="color: #A5D6FF; font-family: monospace; font-size: 0.65rem; line-height: 1.4; white-space: pre-wrap;">---
 name: commit-message-generator
 description: >
   在生成提交信息或审查已暂存的更改时使用。
@@ -451,9 +458,11 @@ description: >
     <!-- Slide 7: Experience Comparison -->
     <div class="slide">
         <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem;">核心体验对比</h2>
-        
-        <div class="glass-card" style="margin-top: 0; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid var(--accent-2);">
-            <p style="font-size: 0.85rem; color: var(--accent-2); font-weight: bold; margin-bottom: 0.2rem;">场景：开发者刚修改了 Auth 代码...</p>
+
+        <div class="glass-card"
+            style="margin-top: 0; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid var(--accent-2);">
+            <p style="font-size: 0.85rem; color: var(--accent-2); font-weight: bold; margin-bottom: 0.2rem;">场景：开发者刚修改了
+                Auth 代码...</p>
             <p style="font-size: 1rem; color: #fff; font-weight: bold; margin-bottom: 0;">让 AI 提交代码</p>
         </div>
 
@@ -486,10 +495,12 @@ description: >
                 </tr>
             </table>
         </div>
-        
+
         <div style="margin-top: 1rem;">
-            <p style="font-size: 0.9rem; margin-bottom: 0.2rem;"><span class="highlight" style="color: var(--accent-3);">核心魅力：</span></p>
-            <p style="font-size: 0.85rem; color: var(--text-main);">将临时、易丢失的 Prompt 转化为持久化、即插即用的外挂大脑，让 AI 的行为从“随机发挥”变成“高度专业且可预测”。</p>
+            <p style="font-size: 0.9rem; margin-bottom: 0.2rem;"><span class="highlight"
+                    style="color: var(--accent-3);">核心魅力：</span></p>
+            <p style="font-size: 0.85rem; color: var(--text-main);">将临时、易丢失的 Prompt 转化为持久化、即插即用的外挂大脑，让 AI
+                的行为从“随机发挥”变成“高度专业且可预测”。</p>
         </div>
         <div class="slide-number">7 / 12</div>
     </div>
@@ -497,9 +508,10 @@ description: >
     <!-- Slide 8: Code Reviewer Case -->
     <div class="slide">
         <h2>实战案例：代码审查助手</h2>
-        
+
         <div class="glass-card" style="margin-top: 0; padding: 1rem; margin-bottom: 1.5rem;">
-            <pre style="color: #A5D6FF; font-family: monospace; font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap;">code-reviewer/
+            <pre
+                style="color: #A5D6FF; font-family: monospace; font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap;">code-reviewer/
 ├── SKILL.md           # 核心入口与指令
 ├── scripts/
 │   └── lint-check.sh  # 自动化脚本
@@ -511,7 +523,8 @@ description: >
 
         <p style="font-size: 1rem; color: var(--accent-2); font-weight: bold; margin-bottom: 0.5rem;">核心控制：SKILL.md</p>
         <div class="glass-card" style="margin-top: 0; padding: 1rem;">
-            <pre style="color: var(--text-main); font-family: monospace; font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap;">---
+            <pre
+                style="color: var(--text-main); font-family: monospace; font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap;">---
 name: code-reviewer
 description: 审查代码、寻找bug或查规范
 ---
@@ -609,23 +622,25 @@ description: 审查代码、寻找bug或查规范
     <!-- Slide 12: Community Repositories -->
     <div class="slide">
         <h2>社区精选：开源技能仓库</h2>
-        
-        <div class="glass-card" style="margin-top: 0; padding: 1rem; border-left: 4px solid var(--accent-1);">
-            <h3 style="font-size: 1rem; color: var(--accent-1); margin-bottom: 0.2rem;">abubakarsiddik31/claude-skills-collection</h3>
-            <p style="font-size: 0.85rem; margin-bottom: 0; color: var(--text-main); line-height: 1.4;">按场景精细分类（文档、数据分析、编码等）。非常适合游览灵感，直接拷贝目录结构做变体。</p>
-        </div>
 
         <div class="glass-card" style="margin-top: 1rem; padding: 1rem; border-left: 4px solid var(--accent-2);">
-            <h3 style="font-size: 1rem; color: var(--accent-2); margin-bottom: 0.2rem;">BehiSecc/awesome-claude-skills</h3>
-            <p style="font-size: 0.85rem; margin-bottom: 0; color: var(--text-main); line-height: 1.4;">按领域列出的导航站点。汇集了大量实用第三方技能，如 youtube-transcript, video-downloader 等处理技能。</p>
+            <h3 style="font-size: 1rem; color: var(--accent-2); margin-bottom: 0.2rem;"><a
+                    href="https://github.com/BehiSecc/awesome-claude-skills"
+                    style="color: inherit; text-decoration: none;">BehiSecc/awesome-claude-skills</a></h3>
+            <p style="font-size: 0.85rem; margin-bottom: 0; color: var(--text-main); line-height: 1.4;">
+                按领域列出的导航站点。汇集了大量实用第三方技能，如 youtube-transcript, video-downloader 等处理技能。</p>
         </div>
 
         <div class="glass-card" style="margin-top: 1rem; padding: 1rem; border-left: 4px solid var(--accent-3);">
-            <h3 style="font-size: 1rem; color: var(--accent-3); margin-bottom: 0.2rem;">ComposioHQ/awesome-claude-skills</h3>
-            <p style="font-size: 0.85rem; margin-bottom: 0; color: var(--text-main); line-height: 1.4;">聚焦生态整合。致力于把 Claude Skills 和外部工具、自动化平台串起来，用于高阶工作流定制。</p>
+            <h3 style="font-size: 1rem; color: var(--accent-3); margin-bottom: 0.2rem;"><a
+                    href="https://github.com/ComposioHQ/awesome-claude-skills"
+                    style="color: inherit; text-decoration: none;">ComposioHQ/awesome-claude-skills</a></h3>
+            <p style="font-size: 0.85rem; margin-bottom: 0; color: var(--text-main); line-height: 1.4;">聚焦生态整合。致力于把
+                Claude Skills 和外部工具、自动化平台串起来，用于高阶工作流定制。</p>
         </div>
         <div class="slide-number">12 / 12</div>
     </div>
 
 </body>
+
 </html>
