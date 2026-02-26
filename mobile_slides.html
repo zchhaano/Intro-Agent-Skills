@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智能体技能与MCP全景应用</title>
+    <style>
+        /* Reset & Base Styles */
+        :root {
+            --bg-color: #0d1117;
+            --text-main: #e6edf3;
+            --text-muted: #8b949e;
+            --accent-1: #58a6ff;
+            --accent-2: #8957e5;
+            --accent-3: #238636;
+            --glass-bg: rgba(22, 27, 34, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Scrollbar Hidden */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        html {
+            scrollbar-width: none;
+        }
+
+        /* Slide Container */
+        .slide {
+            width: 100vw;
+            height: 100svh;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.25rem;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.3;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            color: var(--accent-1);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            color: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        /* Layout Elements */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .flex-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Lists */
+        ul {
+            padding-left: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: var(--text-main);
+            margin-bottom: 0.75rem;
+        }
+
+        li::marker {
+            color: var(--accent-1);
+        }
+
+        /* Highlights & Tags */
+        .highlight {
+            color: var(--accent-1);
+            font-weight: 600;
+        }
+
+        .highlight-purple {
+            color: #c9a5ff;
+            font-weight: 600;
+        }
+
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag {
+            background: rgba(88, 166, 255, 0.15);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            color: var(--accent-1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Progress & Navigation */
+        .slide-number {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .swipe-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            opacity: 0.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0) translateX(-50%);
+            }
+
+            40% {
+                transform: translateY(-10px) translateX(-50%);
+            }
+
+            60% {
+                transform: translateY(-5px) translateX(-50%);
+            }
+        }
+
+        /* Special Elements */
+        .vs-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 1rem 0;
+        }
+
+        .vs-card {
+            flex: 1;
+            text-align: center;
+            padding: 1rem 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+        }
+
+        .vs-badge {
+            background: linear-gradient(135deg, var(--accent-2), #ff7b72);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 0 0.5rem;
+        }
+
+        .quote-mark {
+            font-size: 3rem;
+            color: var(--glass-border);
+            position: absolute;
+            top: -1rem;
+            left: -0.5rem;
+            z-index: -1;
+        }
+
+        /* Shapes */
+        .bg-glow {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: var(--accent-2);
+            filter: blur(100px);
+            opacity: 0.2;
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        .glow-top-right {
+            top: 10%;
+            right: -10%;
+        }
+
+        .glow-bottom-left {
+            bottom: 10%;
+            left: -10%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Slide 1: Title -->
+    <div class="slide">
+        <div class="bg-glow glow-top-right"></div>
+        <div class="tag-container">
+            <span class="tag">AI架构演进</span>
+            <span class="tag">MCP</span>
+            <span class="tag">Agent Skills</span>
+        </div>
+        <h1>智能体技能<br>Agent Skills</h1>
+        <h2>上手指南</h2>
+        <div class="swipe-indicator">
+            <span style="font-size: 0.8rem; color: var(--text-muted); letter-spacing: 2px;">向上滑动</span>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);">
+                <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+        </div>
+        <div class="slide-number">1 / 12</div>
+    </div>
+
+    <!-- Slide 2: Core Pain Points -->
+    <div class="slide">
+        <h2 style="font-size:1.5rem;">Agent Skills 解决的核心痛点</h2>
+        <div class="flex-col" style="gap: 0.8rem;">
+            <div class="glass-card" style="margin-top:0; padding:1rem; border-left: 4px solid #ff7b72;">
+                <h3 style="font-size:1.1rem; color: #ff7b72; margin-bottom: 0.2rem;">1. 上下文过载与Token浪费</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 0; color:var(--text-main);">
+                    庞大系统提示词拖慢响应。引入“渐进式披露”，按需加载指令，大幅节省算力与Token。</p>
+            </div>
+            <div class="glass-card" style="margin-top:0; padding:1rem; border-left: 4px solid var(--accent-1);">
+                <h3 style="font-size:1.1rem; color: var(--accent-1); margin-bottom: 0.2rem;">2. 提示词的易失与重复劳动</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 0; color:var(--text-main);">
+                    聊天对话指导短暂且易忘。将团队规范转化为持久化、可版本控制的本地文件，无缝复用。</p>
+            </div>
+            <div class="glass-card" style="margin-top:0; padding:1rem; border-left: 4px solid var(--accent-2);">
+                <h3 style="font-size:1.1rem; color: var(--accent-2); margin-bottom: 0.2rem;">3. 缺乏业务上下文与认知</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 0; color:var(--text-main);">
+                    通用能力强但不懂团队专属流程。填补认知空白，教导“何时”及“如何”安全组合使用外部工具。</p>
+            </div>
+        </div>
+        <div class="slide-number">2 / 12</div>
+    </div>
+
+    <!-- Slide 3: Engineering Specs -->
+    <div class="slide">
+        <h2 style="font-size: 1.5rem;">技能构建：工程规范</h2>
+        <p style="font-size: 0.85rem; margin-bottom: 0.5rem;"><span class="highlight">模块化目录架构：</span></p>
+
+        <div class="glass-card" style="margin-top: 0; padding: 0.8rem; margin-bottom: 0.8rem;">
+            <pre
+                style="color: var(--text-main); font-family: monospace; font-size: 0.70rem; line-height: 1.4; overflow-x: auto; white-space: pre; margin-bottom: 0;">
+.agent/skills/ (或.claude/skills/ 等)
+└── [my-custom-skill-name]/
+    ├── <span style="color:var(--accent-1);font-weight:bold;">SKILL.md</span>     # 【必填】核心逻辑
+    ├── scripts/     # 【选填】辅助脚本目录
+    ├── references/  # 【选填】静态参考知识库
+    └── assets/      # 【选填】多媒体或模板资源</pre>
+        </div>
+
+        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 0.8rem;">
+            SKILL.md 文件是决定技能能否被智能体正确发现与调用的“大脑”。头部包含 YAML 元数据，充当渐进式信息披露层。
+        </p>
+
+        <p style="font-size: 0.9rem; margin-bottom: 0.5rem;"><span class="highlight">SKILL.md YAML 元数据核心字段：</span></p>
+        <div class="glass-card" style="margin-top: 0; padding: 0.5rem; overflow-y: auto; max-height: 40vh;">
+            <table style="width: 100%; font-size: 0.7rem; border-collapse: collapse;">
+                <tr style="border-bottom: 1px solid var(--glass-border); color: var(--accent-2);">
+                    <th style="padding: 0.4rem; text-align: left;">字段</th>
+                    <th style="padding: 0.4rem; text-align: left;">必填</th>
+                    <th style="padding: 0.4rem; text-align: left;">功能与策略</th>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <td style="padding: 0.4rem; font-family: monospace; color: var(--accent-1);">name</td>
+                    <td style="padding: 0.4rem; color: #ff7b72;">是</td>
+                    <td style="padding: 0.4rem;">全局唯一标识，映射为终端指令。</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <td style="padding: 0.4rem; font-family: monospace; color: var(--accent-1);">description</td>
+                    <td style="padding: 0.4rem; color: #ff7b72;">是</td>
+                    <td style="padding: 0.4rem;">描述与发现机制。包含强关联意图关键字。</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <td style="padding: 0.4rem; font-family: monospace; color: var(--accent-1);">license</td>
+                    <td style="padding: 0.4rem; color: var(--text-muted);">否</td>
+                    <td style="padding: 0.4rem;">附知识产权。</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <td style="padding: 0.4rem; font-family: monospace; color: var(--accent-1);">compatibility</td>
+                    <td style="padding: 0.4rem; color: var(--text-muted);">否</td>
+                    <td style="padding: 0.4rem;">环境及依赖声明。</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <td style="padding: 0.4rem; font-family: monospace; color: var(--accent-1);">allowed-tools</td>
+                    <td style="padding: 0.4rem; color: var(--text-muted);">否</td>
+                    <td style="padding: 0.4rem;">鉴权调用的预设工具集。</td>
+                </tr>
+                <tr>
+                    <td style="padding: 0.4rem; font-family: monospace; color: var(--accent-1);">metadata</td>
+                    <td style="padding: 0.4rem; color: var(--text-muted);">否</td>
+                    <td style="padding: 0.4rem;">附加的业务属性。</td>
+                </tr>
+            </table>
+        </div>
+        <div class="slide-number">3 / 12</div>
+    </div>
+
+    <!-- Slide 4: Core Concept -->
+    <div class="slide">
+        <div class="bg-glow glow-bottom-left" style="background: var(--accent-1);"></div>
+        <h2>Agent Skills 核心逻辑</h2>
+        <p>机制：<span class="highlight">渐进式信息披露</span></p>
+        <p style="font-size: 0.95rem;">隐藏复杂性，极其节省Token空间的层层递进加载模式：</p>
+
+        <div class="glass-card" style="position: relative;">
+            <ul>
+                <li><span class="highlight-purple">1. 发现 (Discovery)</span><br>
+                    <span style="font-size: 0.95rem; color: var(--text-muted);">仅读取可用技能名称与简短描述，感知潜在能力。</span>
+                </li>
+                <li style="margin-top: 1rem;"><span class="highlight-purple">2. 激活 (Activation)</span><br>
+                    <span style="font-size: 0.95rem; color: var(--text-muted);">判定高度相关后，动态加载 `SKILL.md` 核心定义。</span>
+                </li>
+                <li style="margin-top: 1rem;"><span class="highlight-purple">3. 执行 (Execution)</span><br>
+                    <span style="font-size: 0.95rem; color: var(--text-muted);">按需读取关联辅助脚本或扩展文档，完成特定步骤。</span>
+                </li>
+            </ul>
+        </div>
+        <div class="slide-number">4 / 12</div>
+    </div>
+
+    <!-- Slide 5: Multi-Platform Skills Integration -->
+    <div class="slide">
+        <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem;">官方 Skills 多平台接入指南</h2>
+        <p style="font-size: 0.95rem;">将 <span class="highlight">Anthropic 官方 Skills 仓库</span> 当作模板库，统一接入三大环境：</p>
+
+        <ul style="list-style-type: none; padding: 0;">
+            <li style="margin-bottom: 1.0rem;">
+                <span class="highlight" style="font-size: 1.1rem;">🔹 GitHub Copilot (原生支持)</span>
+                <p style="font-size: 0.85rem; margin-top: 0.3rem; margin-bottom: 0.5rem; color: var(--text-muted);">
+                    项目级: <code>&lt;repo&gt;/.github/skills/&lt;skill-name&gt;/SKILL.md</code> <br>
+                    全局级 (官方推荐): <code>~/.copilot/skills/&lt;skill-name&gt;/SKILL.md</code>
+                </p>
+                <p style="font-size: 0.8rem; margin: 0; border-left: 2px solid var(--accent-1); padding-left: 0.5rem;">
+                    将模板拷贝后，在 VS Code 中提问，Copilot 依 <code>description</code> 匹配加载。</p>
+            </li>
+            <li style="margin-bottom: 1.0rem;">
+                <span class="highlight" style="font-size: 1.1rem;">🔹 Claude Code</span>
+                <p style="font-size: 0.85rem; margin-top: 0.3rem; margin-bottom: 0.5rem; color: var(--text-muted);">
+                    项目级: <code>&lt;repo&gt;/.claude/skills/&lt;skill-name&gt;/SKILL.md</code><br>
+                    全局级: <code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code>
+                </p>
+                <p style="font-size: 0.8rem; margin: 0; border-left: 2px solid var(--accent-2); padding-left: 0.5rem;">与
+                    GitHub 规范高度一致，可直接对 Claude CLI 呼叫应用设定。</p>
+            </li>
+            <li>
+                <span class="highlight" style="font-size: 1.1rem;">🔹 Google Antigravity</span>
+                <p style="font-size: 0.85rem; margin-top: 0.3rem; margin-bottom: 0.5rem; color: var(--text-muted);">
+                    工作区: <code>&lt;workspace&gt;/.agent/skills/&lt;skill-name&gt;/SKILL.md</code><br>
+                    全局级: <code>~/.gemini/antigravity/skills/&lt;skill-name&gt;/SKILL.md</code>
+                </p>
+                <p style="font-size: 0.8rem; margin: 0; border-left: 2px solid var(--accent-3); padding-left: 0.5rem;">
+                    Agent Manager 自动侦测，跨任意项目可用，对话唤醒复链无缝兼容。</p>
+            </li>
+        </ul>
+        <div class="slide-number">5 / 12</div>
+    </div>
+
+    <!-- Slide 6: Commit Message Generator Case -->
+    <div class="slide">
+        <h2>实战案例：提交信息生成器</h2>
+        <h3 style="color: var(--accent-2); font-size: 1.1rem; margin-bottom: 0.5rem;">commit-message-generator</h3>
+        <p style="font-size: 0.9rem; margin-bottom: 1rem;">在生成提交信息或审查已暂存的更改时使用。<br>处理常规提交（Conventional Commits）格式、作用域检测以及破坏性变更说明。</p>
+        
+        <p style="font-size: 0.95rem; color: #fff; margin-bottom: 0.5rem;"><span class="highlight">自定义 SKILL.md 文件示例：</span></p>
+        <div class="glass-card" style="margin-top: 0; padding: 1rem;">
+            <pre style="color: #A5D6FF; font-family: monospace; font-size: 0.65rem; line-height: 1.4; white-space: pre-wrap;">---
+name: commit-message-generator
+description: >
+  在生成提交信息或审查已暂存的更改时使用。
+  处理常规提交（Conventional Commits）格式、作用域检测以及破坏性变更说明。
+---
+# 提交信息生成器
+
+## 工作流程
+1. 使用 `git diff --cached` 读取已暂存的差异（diff）。
+2. 识别主要的更改类型（如：feat, fix, refactor, docs, test, chore）。
+3. 从修改的文件路径中检测作用域（scope）。
+4. 编写不超过 72 个字符的标题行。
+5. 如果差异涉及公共 API 的修改，请添加破坏性变更（breaking change）说明。</pre>
+        </div>
+        <div class="slide-number">6 / 12</div>
+    </div>
+
+    <!-- Slide 7: Experience Comparison -->
+    <div class="slide">
+        <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem;">核心体验对比</h2>
+        
+        <div class="glass-card" style="margin-top: 0; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid var(--accent-2);">
+            <p style="font-size: 0.85rem; color: var(--accent-2); font-weight: bold; margin-bottom: 0.2rem;">场景：开发者刚修改了 Auth 代码...</p>
+            <p style="font-size: 1rem; color: #fff; font-weight: bold; margin-bottom: 0;">让 AI 提交代码</p>
+        </div>
+
+        <div class="glass-card" style="margin-top: 0; padding: 0.5rem; overflow-x: auto;">
+            <table style="width: 100%; font-size: 0.7rem; border-collapse: collapse;">
+                <tr style="border-bottom: 1px solid var(--glass-border); color: var(--accent-2);">
+                    <th style="padding: 0.4rem; text-align: left;">比较维度</th>
+                    <th style="padding: 0.4rem; text-align: left;">不使用 Agent Skill</th>
+                    <th style="padding: 0.4rem; text-align: left;">使用 Agent Skill</th>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <td style="padding: 0.4rem; color: var(--accent-1); font-weight: bold;">用户输入</td>
+                    <td style="padding: 0.4rem;">需输入冗长提示词及规则规范否则AI不知标准</td>
+                    <td style="padding: 0.4rem;">极简提示词：<br>“Commit these changes”</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <td style="padding: 0.4rem; color: var(--accent-1); font-weight: bold;">智能体内在行为</td>
+                    <td style="padding: 0.4rem;">靠大模型常识，或直接 git commit -m 'update'</td>
+                    <td style="padding: 0.4rem;">触发渐进式披露，按 SKILL.md 的 5 步流程执行</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <td style="padding: 0.4rem; color: var(--accent-1); font-weight: bold;">最终产出结果</td>
+                    <td style="padding: 0.4rem;">格式随机<br>如 Update auth files</td>
+                    <td style="padding: 0.4rem;">稳定合规输出<br>如 feat(auth): implement login</td>
+                </tr>
+                <tr>
+                    <td style="padding: 0.4rem; color: var(--accent-1); font-weight: bold;">核心业务体验</td>
+                    <td style="padding: 0.4rem;">对话结束失忆<br>每次需重复输入繁杂规则</td>
+                    <td style="padding: 0.4rem;">隐性知识固化为本地库<br>AI 变成带记忆的高级工程师</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div style="margin-top: 1rem;">
+            <p style="font-size: 0.9rem; margin-bottom: 0.2rem;"><span class="highlight" style="color: var(--accent-3);">核心魅力：</span></p>
+            <p style="font-size: 0.85rem; color: var(--text-main);">将临时、易丢失的 Prompt 转化为持久化、即插即用的外挂大脑，让 AI 的行为从“随机发挥”变成“高度专业且可预测”。</p>
+        </div>
+        <div class="slide-number">7 / 12</div>
+    </div>
+
+    <!-- Slide 8: Code Reviewer Case -->
+    <div class="slide">
+        <h2>实战案例：代码审查助手</h2>
+        
+        <div class="glass-card" style="margin-top: 0; padding: 1rem; margin-bottom: 1.5rem;">
+            <pre style="color: #A5D6FF; font-family: monospace; font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap;">code-reviewer/
+├── SKILL.md           # 核心入口与指令
+├── scripts/
+│   └── lint-check.sh  # 自动化脚本
+├── references/
+│   └── style-guide.md # 详细编码规范
+└── assets/
+    └── template.md    # 静态模板文件</pre>
+        </div>
+
+        <p style="font-size: 1rem; color: var(--accent-2); font-weight: bold; margin-bottom: 0.5rem;">核心控制：SKILL.md</p>
+        <div class="glass-card" style="margin-top: 0; padding: 1rem;">
+            <pre style="color: var(--text-main); font-family: monospace; font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap;">---
+name: code-reviewer
+description: 审查代码、寻找bug或查规范
+---
+1. 自动化预检：运行 lint-check.sh
+2. 规范核对：按需学习 style-guide.md
+3. 人工审查模拟：寻找逻辑漏洞
+4. 生成报告：依据 template.md 输出</pre>
+        </div>
+        <div class="slide-number">8 / 12</div>
+    </div>
+
+
+    <!-- Slide 9: Custom Agent vs Agent Skills -->
+    <div class="slide">
+        <div class="bg-glow glow-top-right" style="background: var(--accent-3);"></div>
+        <h2>自定义 Agent vs Agent Skills</h2>
+
+        <div class="vs-box" style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
+            <div class="vs-card">
+                <h3 style="color: var(--accent-1); font-size: 1rem;">自定义 Agent</h3>
+                <p style="font-size: 0.85rem; margin:0; color: var(--text-main);">专职工程师 / 大脑<br>“谁来做”与“做什么”</p>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-card">
+                <h3 style="color: var(--accent-2); font-size: 1rem;">Agent Skills</h3>
+                <p style="font-size: 0.85rem; margin:0; color: var(--text-main);">专属工具箱 / 手脚<br>“具体怎么做”<br>标准化和结构化</p>
+            </div>
+        </div>
+
+        <div class="glass-card" style="margin-top: 0.5rem; padding: 1rem;">
+            <p style="font-size: 0.95rem; margin-bottom: 0.5rem;"><span class="highlight">职责</span><br>
+                Agent: 宏观规划、角色编排与推理<br>
+                Skills: 微观任务的具体执行步骤</p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 0.5rem;"><span class="highlight">调用</span><br>
+                Agent: 开发者显式唤醒 (如/命令)<br>
+                Skills: 根据上下文意图被动触发加载</p>
+
+            <p style="font-size: 0.95rem; margin-bottom: 0;"><span class="highlight">实战配对</span><br>
+                Agent 负责指挥，Skill 负责干活</p>
+        </div>
+        <div class="slide-number">9 / 12</div>
+    </div>
+
+    <!-- Slide 10: Comparison -->
+    <div class="slide">
+        <h2>架构级解析：MCP vs Agent Skills</h2>
+        <p>MCP和Agent Skills是天生的战略级伙伴：</p>
+
+        <div class="vs-box">
+            <div class="vs-card">
+                <h3 style="color: var(--accent-1); font-size: 1.1rem;">MCP 协议</h3>
+                <p style="font-size: 0.9rem; margin:0;">统一的工具与<br>数据总线接口</p>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-card">
+                <h3 style="color: var(--accent-2); font-size: 1.1rem;">Agent Skills</h3>
+                <p style="font-size: 0.9rem; margin:0;">本地化的程序化<br>知识与行为指南</p>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <p style="margin-bottom: 0.5rem;"><span class="highlight">协同公式：</span></p>
+            <p style="font-size: 1rem; margin-bottom: 0;">
+                MCP 解决<span class="highlight">连接问题</span>，将智能体带到数据前；<br><br>
+                Skills 解决<span class="highlight">流程问题</span>，教导智能体如何规范操作数据。
+            </p>
+        </div>
+        <div class="slide-number">10 / 12</div>
+    </div>
+
+
+    <!-- Slide 11: Security -->
+    <div class="slide">
+        <h2>安全与风险规避体系</h2>
+        <p>传统基于代码路径的安全模型失效，必须构建 <span class="highlight-purple">零信任 (Zero Trust)</span> 体系：</p>
+
+        <div class="flex-col">
+            <div class="glass-card" style="margin-top:0;">
+                <h3 style="font-size: 1.1rem; color: #ff7b72;">1. 沙箱与微隔离</h3>
+                <p style="font-size: 0.9rem; margin-bottom:0;">限制写入路径，屏蔽底层Shell，默认拒绝外部未知网络出口。</p>
+            </div>
+            <div class="glass-card" style="margin-top:0;">
+                <h3 style="font-size: 1.1rem; color: #ff7b72;">2. 身份最小特权原则</h3>
+                <p style="font-size: 0.9rem; margin-bottom:0;">防范凭证的特权蠕变，通过动态密钥注入紧密贴合任务生命周期。</p>
+            </div>
+            <div class="glass-card" style="margin-top:0;">
+                <h3 style="font-size: 1.1rem; color: #ff7b72;">3. 人在回路 (HITL)</h3>
+                <p style="font-size: 0.9rem; margin-bottom:0;">不可逆的高风险操作进程中，强制引入人类审批与配置审计拦截。</p>
+            </div>
+        </div>
+        <div class="slide-number">11 / 12</div>
+    </div>
+
+    <!-- Slide 12: Community Repositories -->
+    <div class="slide">
+        <h2>社区精选：开源技能仓库</h2>
+        
+        <div class="glass-card" style="margin-top: 0; padding: 1rem; border-left: 4px solid var(--accent-1);">
+            <h3 style="font-size: 1rem; color: var(--accent-1); margin-bottom: 0.2rem;">abubakarsiddik31/claude-skills-collection</h3>
+            <p style="font-size: 0.85rem; margin-bottom: 0; color: var(--text-main); line-height: 1.4;">按场景精细分类（文档、数据分析、编码等）。非常适合游览灵感，直接拷贝目录结构做变体。</p>
+        </div>
+
+        <div class="glass-card" style="margin-top: 1rem; padding: 1rem; border-left: 4px solid var(--accent-2);">
+            <h3 style="font-size: 1rem; color: var(--accent-2); margin-bottom: 0.2rem;">BehiSecc/awesome-claude-skills</h3>
+            <p style="font-size: 0.85rem; margin-bottom: 0; color: var(--text-main); line-height: 1.4;">按领域列出的导航站点。汇集了大量实用第三方技能，如 youtube-transcript, video-downloader 等处理技能。</p>
+        </div>
+
+        <div class="glass-card" style="margin-top: 1rem; padding: 1rem; border-left: 4px solid var(--accent-3);">
+            <h3 style="font-size: 1rem; color: var(--accent-3); margin-bottom: 0.2rem;">ComposioHQ/awesome-claude-skills</h3>
+            <p style="font-size: 0.85rem; margin-bottom: 0; color: var(--text-main); line-height: 1.4;">聚焦生态整合。致力于把 Claude Skills 和外部工具、自动化平台串起来，用于高阶工作流定制。</p>
+        </div>
+        <div class="slide-number">12 / 12</div>
+    </div>
+
+</body>
+</html>
