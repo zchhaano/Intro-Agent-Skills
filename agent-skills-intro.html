@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Skills: Equipping Claude for the Real World</title>
+
+    <!-- Fonts: Space Grotesk for headings, JetBrains Mono for body/code -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (THEME)
+           Neon Cyber Aesthetic
+           =========================================== */
+        :root {
+            /* Colors */
+            --bg-primary: #050508;
+            --bg-secondary: #0a0b10;
+            --bg-tertiary: #12141d;
+
+            --text-primary: #f0f4f8;
+            --text-secondary: #8b949e;
+
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff003c;
+            --neon-green: #00ff41;
+
+            --cyan-glow: rgba(0, 240, 255, 0.4);
+            --magenta-glow: rgba(255, 0, 60, 0.4);
+            --green-glow: rgba(0, 255, 65, 0.4);
+
+            /* Typography - MUST use clamp() for responsive scaling */
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'JetBrains Mono', monospace;
+
+            --title-size: clamp(2rem, 6vw, 5rem);
+            --h2-size: clamp(1.5rem, 4.5vw, 3.5rem);
+            --h3-size: clamp(1.25rem, 3vw, 2rem);
+            --subtitle-size: clamp(1rem, 2vw, 1.5rem);
+
+            --body-size: clamp(0.75rem, 1.3vw, 1.125rem);
+            --small-size: clamp(0.65rem, 1vw, 0.875rem);
+
+            /* Spacing - MUST use clamp() for responsive scaling */
+            --slide-padding: clamp(1.5rem, 4vw, 4rem);
+            --content-gap: clamp(1rem, 2.5vw, 2.5rem);
+            --element-gap: clamp(0.5rem, 1.5vw, 1.5rem);
+
+            /* Animation */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.8s;
+            --duration-fast: 0.4s;
+        }
+
+        /* ===========================================
+           VIEWPORT FITTING: MANDATORY BASE STYLES
+           =========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow-x: hidden;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        /* Grid Background Effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Scanline Overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.3;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+
+        /* ===========================================
+           SLIDE CONTAINER
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            /* Prevent ANY overflow */
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            justify-content: center;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: var(--slide-padding);
+            max-width: min(90vw, 1400px);
+            margin: 0 auto;
+            width: 100%;
+            position: relative;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY & GLOW EFFECTS
+           =========================================== */
+        .glitch-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .title {
+            font-size: var(--title-size);
+            line-height: 1.1;
+            margin-bottom: var(--element-gap);
+            color: var(--text-primary);
+            text-shadow: 0 0 20px var(--cyan-glow);
+            position: relative;
+        }
+
+        .title .highlight {
+            color: var(--neon-cyan);
+        }
+
+        .subtitle {
+            font-size: var(--subtitle-size);
+            color: var(--neon-magenta);
+            font-family: var(--font-body);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: var(--content-gap);
+            text-shadow: 0 0 10px var(--magenta-glow);
+        }
+
+        h2 {
+            font-size: var(--h2-size);
+            color: var(--neon-cyan);
+            margin-bottom: var(--element-gap);
+            text-shadow: 0 0 15px var(--cyan-glow);
+            border-left: 4px solid var(--neon-magenta);
+            padding-left: clamp(1rem, 2vw, 2rem);
+        }
+
+        h3 {
+            font-size: var(--h3-size);
+            color: var(--text-primary);
+            margin-bottom: var(--element-gap);
+        }
+
+        p {
+            font-size: var(--body-size);
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: var(--element-gap);
+        }
+
+        .accent-text {
+            color: var(--neon-green);
+            text-shadow: 0 0 8px var(--green-glow);
+        }
+
+        /* ===========================================
+           LAYOUT COMPONENTS
+           =========================================== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+            gap: var(--content-gap);
+            width: 100%;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: var(--content-gap);
+            width: 100%;
+        }
+
+        .card {
+            background: rgba(10, 11, 16, 0.7);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            position: relative;
+            max-height: min(70vh, 600px);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 30px;
+            height: 30px;
+            border-top: 2px solid var(--neon-cyan);
+            border-left: 2px solid var(--neon-cyan);
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            border-bottom: 2px solid var(--neon-cyan);
+            border-right: 2px solid var(--neon-cyan);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 240, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .card h3 {
+            color: var(--neon-cyan);
+            font-size: var(--h3-size);
+            border-bottom: 1px dashed rgba(0, 240, 255, 0.3);
+            padding-bottom: var(--element-gap);
+            margin-bottom: var(--element-gap);
+        }
+
+        .card-magenta {
+            border-color: rgba(255, 0, 60, 0.2);
+        }
+
+        .card-magenta::before,
+        .card-magenta::after {
+            border-color: var(--neon-magenta);
+        }
+
+        .card-magenta h3 {
+            color: var(--neon-magenta);
+            border-bottom-color: rgba(255, 0, 60, 0.3);
+        }
+
+        .card-green {
+            border-color: rgba(0, 255, 65, 0.2);
+        }
+
+        .card-green::before,
+        .card-green::after {
+            border-color: var(--neon-green);
+        }
+
+        .card-green h3 {
+            color: var(--neon-green);
+            border-bottom-color: rgba(0, 255, 65, 0.3);
+        }
+
+        ul.bullet-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.5rem, 1vh, 1rem);
+        }
+
+        ul.bullet-list li {
+            font-size: var(--body-size);
+            line-height: 1.5;
+            color: var(--text-secondary);
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        ul.bullet-list li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--neon-magenta);
+            font-weight: bold;
+        }
+
+        .code-block {
+            background: var(--bg-primary);
+            border: 1px solid #1f2335;
+            padding: clamp(1rem, 2vw, 2rem);
+            font-family: var(--font-body);
+            font-size: clamp(0.7rem, 1.2vw, 1rem);
+            color: #a9b1d6;
+            margin-top: var(--element-gap);
+            position: relative;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .code-block::before {
+            content: none;
+        }
+
+        /* Custom scrollbar for dark backgrounds */
+        pre::-webkit-scrollbar,
+        .code-block::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        pre::-webkit-scrollbar-track,
+        .code-block::-webkit-scrollbar-track {
+            background: rgba(0, 240, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        pre::-webkit-scrollbar-thumb,
+        .code-block::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.4);
+            border-radius: 4px;
+        }
+
+        pre::-webkit-scrollbar-thumb:hover,
+        .code-block::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 240, 255, 0.7);
+        }
+
+        .syntax-keyword {
+            color: #bb9af7;
+        }
+
+        .syntax-string {
+            color: #9ece6a;
+        }
+
+        .syntax-comment {
+            color: #565f89;
+        }
+
+        .syntax-key {
+            color: #7dcfff;
+        }
+
+        /* ===========================================
+           PROGRESS & NAVIGATION
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--neon-cyan);
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .nav-dots {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--neon-cyan);
+            box-shadow: 0 0 8px var(--neon-cyan);
+            transform: scale(1.5);
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: var(--slide-padding);
+            right: var(--slide-padding);
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           Triggered via .visible class
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal,
+        .slide.visible .reveal-left,
+        .slide.visible .reveal-right {
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+
+        /* Staggered delays */
+        .delay-1 {
+            transition-delay: 0.1s;
+        }
+
+        .delay-2 {
+            transition-delay: 0.2s;
+        }
+
+        .delay-3 {
+            transition-delay: 0.3s;
+        }
+
+        .delay-4 {
+            transition-delay: 0.4s;
+        }
+
+        .delay-5 {
+            transition-delay: 0.5s;
+        }
+
+        .delay-6 {
+            transition-delay: 0.6s;
+        }
+
+        .delay-7 {
+            transition-delay: 0.7s;
+        }
+
+        .delay-8 {
+            transition-delay: 0.8s;
+        }
+
+        .delay-9 {
+            transition-delay: 0.9s;
+        }
+
+        .delay-10 {
+            transition-delay: 1.0s;
+        }
+
+        /* ===========================================
+           SLIDE 2 SPECIFIC ANIMATIONS (4:6 Ratio)
+           =========================================== */
+        .slide-2-grid {
+            display: flex !important;
+            flex-direction: row;
+            gap: var(--content-gap);
+            width: 100%;
+        }
+
+        .slide-2-grid .card-left {
+            width: calc(40% - (var(--content-gap) / 2));
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .slide-2-grid .card-right {
+            width: calc(60% - (var(--content-gap) / 2));
+            overflow: hidden;
+            flex-shrink: 0;
+            opacity: 1;
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            border-width: 1px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Prevent right card items from revealing until state 1 */
+        .slide-2-grid .card-right .reveal {
+            opacity: 0 !important;
+            transform: translateY(20px) !important;
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo) !important;
+        }
+
+        /* The following rule is no longer needed as the card-right is always visible */
+        /* #slide-2.state-1 .slide-2-grid .card-right .reveal {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        } */
+
+        @media (max-width: 768px) {
+            .slide-2-grid {
+                flex-direction: column;
+            }
+
+            .slide-2-grid .card-left,
+            .slide-2-grid .card-right {
+                width: 100% !important;
+            }
+
+            .slide-2-grid .card-right {
+                height: auto;
+                padding: clamp(1.5rem, 3vw, 2.5rem);
+            }
+        }
+
+        /* ===========================================
+           RESPONSIVE ADJUSTMENTS
+           =========================================== */
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(1rem, 3vw, 2rem);
+                --content-gap: clamp(0.75rem, 2vw, 1.5rem);
+            }
+        }
+
+        @media (max-height: 600px) {
+            :root {
+                --slide-padding: clamp(0.75rem, 2vh, 1.5rem);
+                --content-gap: clamp(0.5rem, 1vh, 1rem);
+            }
+
+            .nav-dots {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .reveal,
+            .reveal-left,
+            .reveal-right {
+                transition: opacity 0.3s ease;
+                transform: none;
+            }
+        }
+
+        /* ===========================================
+           LANGUAGE SYSTEM
+           =========================================== */
+        span.lang-en,
+        span.lang-de,
+        span.lang-cn {
+            display: none;
+        }
+
+        body.lang-en span.lang-en,
+        body.lang-de span.lang-de,
+        body.lang-cn span.lang-cn {
+            display: inline;
+        }
+
+        .lang-switcher {
+            position: fixed;
+            top: 1.5rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(10, 11, 16, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 0.4rem;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .lang-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .lang-btn.active {
+            color: var(--bg-primary);
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+    </style>
+</head>
+
+<body class="lang-en">
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLanguage('en', event)">EN</button>
+        <button class="lang-btn" onclick="setLanguage('de', event)">DE</button>
+        <button class="lang-btn" onclick="setLanguage('cn', event)">CN</button>
+    </div>
+    <script>
+        function setLanguage(lang, event) {
+            document.body.className = 'lang-' + lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            if (event && event.target) event.target.classList.add('active');
+            window.dispatchEvent(new Event('resize'));
+        }
+    </script>
+
+    <div class="progress-bar" id="progress-bar"></div>
+    <nav class="nav-dots" id="nav-dots"></nav>
+
+    <!-- Slide 1: Title -->
+    <section class="slide" id="slide-1">
+        <div class="slide-content" style="align-items: center; text-align: center;">
+
+            <h1 class="title reveal delay-2">
+                <span class="lang-en">Agent <span class="highlight">Skills</span></span>
+                <span class="lang-de">Agent <span class="highlight">Skills</span></span>
+                <span class="lang-cn">Agent <span class="highlight">技能</span></span>
+            </h1>
+            <p class="reveal delay-3"
+                style="font-size: clamp(1rem, 2vw, 1.5rem); color: var(--text-secondary); max-width: 800px; display:block;">
+                <span class="lang-en">Equipping general-purpose models for the real world <br>
+                    with procedural knowledge and organizational context.</span>
+                <span class="lang-de">Ausstattung von Allzweckmodellen für die reale Welt <br>
+                    mit prozeduralem Wissen und organisatorischem Kontext.</span>
+                <span class="lang-cn">为通用大模型提供程序性与组织性关联知识 <br>
+                    实现真实世界复杂任务的执行。</span>
+            </p>
+
+
+        </div>
+        <div class="slide-number">01 / 08</div>
+    </section>
+
+    <!-- Slide 2: The Challenge -->
+    <section class="slide" id="slide-2">
+        <div class="slide-content">
+            <h2 class="reveal delay-1">
+                <span class="lang-en">The Goal: Specialized Agents</span>
+                <span class="lang-de">Das Ziel: Spezialisierte Agenten</span>
+                <span class="lang-cn">目标：专业化的智能体</span>
+            </h2>
+
+            <div class="slide-2-grid">
+                <div class="card card-left reveal-left delay-3">
+                    <h3>
+                        <span class="lang-en">General Capabilities</span>
+                        <span class="lang-de">Allgemeine Fähigkeiten</span>
+                        <span class="lang-cn">通用能力</span>
+                    </h3>
+                    <p class="reveal delay-4">
+                        <span class="lang-en">LLM is highly capable in general reasoning, coding, and
+                            comprehension.</span>
+                        <span class="lang-de">LLM verfügt über hohe allgemeine Fähigkeiten in logischem Denken,
+                            Programmierung und Textverständnis.</span>
+                        <span class="lang-cn">大语言模型在通用推理、代码编写和内容理解方面具有极强能力。</span>
+                    </p>
+                    <p class="reveal delay-5">
+                        <span class="lang-en">However as agents interact with full production environments, they need
+                            more than just general knowledge to be effective.</span>
+                        <span class="lang-de">Wenn Agenten jedoch in vollständigen Produktionsumgebungen interagieren,
+                            benötigen sie mehr als nur allgemeines Wissen, um effektiv zu sein.</span>
+                        <span class="lang-cn">然而，当智能体在实际生产环境中进行交互时，它们需要的远不止通用知识。</span>
+                    </p>
+                </div>
+
+                <div class="card card-magenta reveal-right delay-6">
+                    <h3>
+                        <span class="lang-en">Real-World Needs</span>
+                        <span class="lang-de">Anforderungen der realen Welt</span>
+                        <span class="lang-cn">真实世界的业务需求</span>
+                    </h3>
+                    <ul class="bullet-list">
+                        <li class="reveal delay-7">
+                            <span class="lang-en">Domain-specific procedures</span>
+                            <span class="lang-de">Domänenspezifische Abläufe</span>
+                            <span class="lang-cn">垂直领域的特定操作流程</span>
+                        </li>
+                        <li class="reveal delay-8">
+                            <span class="lang-en">Organizational best practices</span>
+                            <span class="lang-de">Organisatorische Best Practices</span>
+                            <span class="lang-cn">企业内部的最佳实践</span>
+                        </li>
+                        <li class="reveal delay-9">
+                            <span class="lang-en">Specialized tool usage</span>
+                            <span class="lang-de">Einsatz spezieller Werkzeuge</span>
+                            <span class="lang-cn">特定专业工具的使用</span>
+                        </li>
+                        <li class="reveal delay-10">
+                            <span class="lang-en">Deterministic data extraction</span>
+                            <span class="lang-de">Deterministische Datenextraktion</span>
+                            <span class="lang-cn">确定性的数据提取</span>
+                        </li>
+                    </ul>
+                    <p style="margin-top: 1rem;" class="accent-text reveal delay-10">
+                        <span class="lang-en">Solution: Transform general-purpose agents into specialists using
+                            composable resources.</span>
+                        <span class="lang-de">Lösung: Verwandeln Sie Allzweck-Agenten mithilfe von kombinierbaren
+                            Ressourcen in Spezialisten.</span>
+                        <span class="lang-cn">解决方案：利用可组合的资源将通用的智能体转化为各领域的专家。</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">02 / 08</div>
+    </section>
+
+    <!-- Slide 3: What is a Skill -->
+    <section class="slide" id="slide-3">
+        <div class="slide-content">
+            <h2 class="reveal delay-1">
+                <span class="lang-en">What is an Agent Skill?</span>
+                <span class="lang-de">Was ist ein Agent Skill?</span>
+                <span class="lang-cn">什么是 Agent Skill (智能体技能)?</span>
+            </h2>
+            <p class="reveal delay-2" style="font-size: var(--subtitle-size); margin-bottom: var(--content-gap);">
+                <span class="lang-en">A skill is fundamentally an <span class="highlight">organized directory</span> of
+                    instructions, scripts, and resources that AI agents can dynamically discover and load.</span>
+                <span class="lang-de">Ein Skill ist im Grunde ein <span class="highlight">strukturiertes
+                        Verzeichnis</span> von Anweisungen, Skripten und Ressourcen, das KI-Agenten dynamisch entdecken
+                    und laden können.</span>
+                <span class="lang-cn">技能本质上是一个<span class="highlight">结构化的目录</span>，包含了指令、脚本和资源，AI
+                    智能体可以动态地发现并加载它们。</span>
+            </p>
+
+            <div class="reveal delay-3" style="max-width: 900px;">
+                <p>
+                    <span class="lang-en">Think of it as putting together an <strong>onboarding guide for a new
+                            hire</strong>. Instead of fragmented custom prompts, you package expertise into a filesystem
+                        node.</span>
+                    <span class="lang-de">Stellen Sie es sich so vor, als würden Sie ein <strong>Einführungshandbuch für
+                            neue Mitarbeiter</strong> erstellen. Anstelle von zerstückelten, benutzerdefinierten
+                        Eingabeaufforderungen bündeln Sie Fachwissen in einem Dateisystemknoten.</span>
+                    <span class="lang-cn">就像是为新员工准备一份<strong>入职指南</strong>。不再使用零散的自定义提示词，而是将专业知识打包成文件系统中的节点。</span>
+                </p>
+                <ul class="bullet-list" style="margin-top: 2rem;">
+                    <li>
+                        <span class="lang-en">Reusable across conversations</span>
+                        <span class="lang-de">Wiederverwendbar über Konversationen hinweg</span>
+                        <span class="lang-cn">跨对话重复使用</span>
+                    </li>
+                    <li>
+                        <span class="lang-en">Extends capabilities via code execution</span>
+                        <span class="lang-de">Erweitert Fähigkeiten durch Codeausführung</span>
+                        <span class="lang-cn">通过代码执行扩展能力</span>
+                    </li>
+                    <li>
+                        <span class="lang-en">Maintains lean context usage</span>
+                        <span class="lang-de">Hält die Kontextnutzung gering</span>
+                        <span class="lang-cn">保持精简的上下文占用</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-number">03 / 08</div>
+    </section>
+
+    <!-- Slide 4: Skill Structure -->
+    <section class="slide" id="slide-4">
+        <div class="slide-content">
+            <h2 class="reveal delay-1">
+                <span class="lang-en">Anatomy of a Skill</span>
+                <span class="lang-de">Aufbau eines Skills</span>
+                <span class="lang-cn">技能的剖析</span>
+            </h2>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: stretch; margin-top: 1rem; width: 100%; max-width: 1200px;"
+                class="reveal delay-2">
+                <div style="display: flex; flex-direction: column;">
+                    <p style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.2rem; font-weight: bold;">
+                        <span class="lang-en">Directory Structure</span>
+                        <span class="lang-de">Verzeichnisstruktur</span>
+                        <span class="lang-cn">目录结构</span>
+                    </p>
+                    <div class="code-block" style="margin-top: 0; padding: 1.5rem; flex: 1;">
+                        <pre
+                            style="margin: 0; font-family: monospace; font-size: clamp(0.6rem, 1vw, 0.9rem); line-height: 1.4; color: var(--text-main); white-space: pre-wrap; overflow-x: auto;">.agent/skills/ <span class="syntax-comment"><span class="lang-en">(or .claude/skills/ etc)</span><span class="lang-de">(oder .claude/skills/ usw.)</span><span class="lang-cn">(或 .claude/skills/ 等等)</span></span>
+└── [my-custom-skill-name]/
+    ├── <span style="color:var(--neon-cyan);font-weight:bold;">SKILL.md</span>     <span class="syntax-comment"><span class="lang-en"># [Required] Core logic</span><span class="lang-de"># [Erforderlich] Kernlogik</span><span class="lang-cn"># [必填] 核心逻辑</span></span>
+    ├── scripts/     <span class="syntax-comment"><span class="lang-en"># [Optional] Helper scripts</span><span class="lang-de"># [Optional] Hilfsskripte</span><span class="lang-cn"># [可选] 辅助脚本</span></span>
+    ├── references/  <span class="syntax-comment"><span class="lang-en"># [Optional] Static references</span><span class="lang-de"># [Optional] Statische Referenzen</span><span class="lang-cn"># [可选] 静态参考</span></span>
+    └── assets/      <span class="syntax-comment"><span class="lang-en"># [Optional] Assets &amp; templates</span><span class="lang-de"># [Optional] Assets &amp; Vorlagen</span><span class="lang-cn"># [可选] 资产与模板</span></span></pre>
+                    </div>
+                </div>
+
+                <div
+                    style="margin-top: 0; font-family: var(--font-body); display: flex; flex-direction: column; height: 100%; max-height: 65vh;">
+                    <p
+                        style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.2rem; font-weight: bold; flex-shrink: 0;">
+                        pdf/SKILL.md</p>
+                    <div class="code-block"
+                        style="padding: 0; border: 2px solid rgba(0, 240, 255, 0.4); border-radius: 8px; margin-top: 0; overflow: hidden; display: flex; flex-direction: column; flex: 1;">
+
+                        <!-- YAML Section -->
+                        <div style="background: rgba(0, 240, 255, 0.1); padding: 0.8rem 1.5rem; flex-shrink: 0;">
+                            <h3
+                                style="color: var(--neon-cyan); margin: 0 0 0.3rem 0; font-size: clamp(0.8rem, 1.1vw, 1.1rem); white-space: nowrap;">
+                                YAML FRONTMATTER</h3>
+                            <pre
+                                style="margin: 0; font-family: monospace; font-size: clamp(0.6rem, 0.9vw, 0.8rem); line-height: 1.5; color: #a9b1d6; white-space: pre-wrap;"><span class="syntax-keyword">---</span>
+<span class="syntax-key">name</span>: <span class="syntax-string">pdf</span>
+<span class="syntax-key">description</span>: <span class="syntax-string">Comprehensive PDF toolkit for extracting text and tables,
+merging/splitting documents, and filling-out forms.</span>
+<span class="syntax-keyword">---</span></pre>
+                        </div>
+
+                        <!-- Markdown Section -->
+                        <div
+                            style="background: var(--bg-primary); padding: 0.8rem 1.5rem; border-top: 2px solid rgba(0, 240, 255, 0.4); overflow-y: auto; flex: 1;">
+                            <h3
+                                style="color: var(--neon-cyan); margin: 0 0 0.3rem 0; font-size: clamp(0.8rem, 1.1vw, 1.1rem); white-space: nowrap;">
+                                MARKDOWN</h3>
+                            <pre
+                                style="margin: 0; font-family: monospace; font-size: clamp(0.6rem, 0.9vw, 0.8rem); line-height: 1.5; color: #a9b1d6; white-space: pre-wrap; max-height: 25vh; overflow-y: auto;"><span style="color:#c0caf5; font-weight:bold;">## Overview</span>
+
+This guide covers essential PDF processing operations using Python libraries and command-line
+tools. For advanced features, JavaScript libraries, and detailed examples, see ./reference.md.
+If you need to fill out a PDF form, read ./forms.md and follow its instructions.
+
+<span style="color:#c0caf5; font-weight:bold;">## Quick Start</span>
+
+<span style="color:#565f89;">```python</span>
+<span class="syntax-keyword">from</span> pypdf <span class="syntax-keyword">import</span> PdfReader, PdfWriter
+
+<span class="syntax-comment"># Read a PDF</span>
+reader = PdfReader(<span class="syntax-string">"document.pdf"</span>)
+<span class="syntax-key">print</span>(<span class="syntax-string">f"Pages: {len(reader.pages)}"</span>)
+<span style="color:#565f89;">```</span>
+
+...</pre>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">04 / 08</div>
+    </section>
+
+    <!-- Slide 5: Progressive Disclosure Animation -->
+    <section class="slide" id="slide-5">
+        <style>
+            #slide-5 .skill-link {
+                border-radius: 3px;
+                padding: 1px 3px;
+                transition: background 0.35s, color 0.35s, outline 0.35s;
+            }
+
+            #slide-5 .skill-link.active {
+                background: rgba(255, 200, 0, 0.35);
+                color: #ffe066;
+                outline: 2px solid #ffe066;
+                border-radius: 3px;
+            }
+
+            #s5-link-script {
+                border-radius: 3px;
+                padding: 1px 3px;
+                transition: background 0.35s, color 0.35s, outline 0.35s;
+            }
+
+            #s5-link-script.active {
+                background: rgba(125, 207, 255, 0.25);
+                color: #7dcfff;
+                outline: 2px solid #7dcfff;
+                border-radius: 3px;
+            }
+
+            #slide-5 .ref-panel {
+                opacity: 0;
+                transform: translateX(24px);
+                transition: opacity 0.4s ease, transform 0.4s ease;
+                pointer-events: none;
+            }
+
+            #slide-5 .ref-panel.visible {
+                opacity: 1;
+                transform: translateX(0);
+                pointer-events: auto;
+            }
+
+            #slide-5 .slide-arrow {
+                opacity: 0;
+                transition: opacity 0.4s ease 0.1s;
+                font-size: 2rem;
+                color: var(--neon-cyan);
+                line-height: 1;
+            }
+
+            #slide-5 .slide-arrow.visible {
+                opacity: 1;
+            }
+        </style>
+        <div class="slide-content">
+            <h2 class="reveal delay-1">
+                <span class="lang-en">Skill References & Code Execution in Action</span>
+                <span class="lang-de">Skill-Referenzen & Code-Ausführung in Aktion</span>
+                <span class="lang-cn">技能参考与代码执行实战</span>
+            </h2>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; align-items: start; margin-top: 1rem; width: 100%; max-width: 1500px;"
+                class="reveal delay-2">
+
+                <!-- Left: pdf/SKILL.md viewer -->
+                <div style="display: flex; flex-direction: column;">
+                    <p style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-size: 1.1rem; font-weight: bold;">
+                        pdf/SKILL.md</p>
+                    <div class="code-block"
+                        style="padding: 0; border: 2px solid rgba(0, 240, 255, 0.4); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;">
+                        <!-- YAML -->
+                        <div style="background: rgba(0, 240, 255, 0.1); padding: 0.7rem 1.2rem; flex-shrink: 0;">
+                            <h3
+                                style="color: var(--neon-cyan); margin: 0 0 0.25rem 0; font-size: 1rem; white-space: nowrap;">
+                                YAML FRONTMATTER</h3>
+                            <pre
+                                style="margin: 0; font-family: monospace; font-size: clamp(0.55rem, 0.8vw, 0.75rem); line-height: 1.5; color: #a9b1d6; white-space: pre-wrap;"><span class="syntax-keyword">---</span>
+<span class="syntax-key">name</span>: <span class="syntax-string">pdf</span>
+<span class="syntax-key">description</span>: <span class="syntax-string">Comprehensive PDF toolkit for extracting
+text and tables, merging/splitting documents,
+and filling-out forms.</span>
+<span class="syntax-keyword">---</span></pre>
+                        </div>
+                        <!-- Markdown -->
+                        <div
+                            style="background: var(--bg-primary); padding: 0.7rem 1.2rem; border-top: 2px solid rgba(0, 240, 255, 0.4); overflow-y: auto; max-height: 38vh;">
+                            <h3
+                                style="color: var(--neon-cyan); margin: 0 0 0.25rem 0; font-size: 1rem; white-space: nowrap;">
+                                MARKDOWN</h3>
+                            <pre
+                                style="margin: 0; font-family: monospace; font-size: clamp(0.55rem, 0.8vw, 0.75rem); line-height: 1.6; color: #a9b1d6; white-space: pre-wrap;"><span style="color:#c0caf5;font-weight:bold;">## Overview</span>
+
+This guide covers essential PDF processing operations
+using Python libraries and command-line tools. For
+advanced features, JavaScript libraries, and detailed
+examples, see <span class="skill-link" id="s5-link-ref">./reference.md</span>.
+If you need to fill out a PDF form, read
+<span class="skill-link" id="s5-link-forms">./forms.md</span> and follow its instructions.
+
+<span style="color:#c0caf5;font-weight:bold;">## Quick Start</span>
+
+<span style="color:#565f89;">```python</span>
+<span class="syntax-keyword">from</span> pypdf <span class="syntax-keyword">import</span> PdfReader, PdfWriter
+
+<span class="syntax-comment"># Read a PDF</span>
+reader = PdfReader(<span class="syntax-string">"document.pdf"</span>)
+<span class="syntax-key">print</span>(<span class="syntax-string">f"Pages: {len(reader.pages)}"</span>)
+
+<span class="syntax-comment"># Extract text</span>
+text = <span class="syntax-string">""</span>
+<span class="syntax-keyword">for</span> page <span class="syntax-keyword">in</span> reader.pages:
+    text += page.extract_text()
+<span style="color:#565f89;">```</span>
+
+...</pre>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Right: reference + forms + script panels stacked -->
+                <div style="display: flex; flex-direction: column; gap: 1rem; padding-top: 2rem;">
+                    <!-- pdf/reference.md -->
+                    <div class="ref-panel" id="s5-panel-ref">
+                        <p style="color: #e0af68; margin-bottom: 0.4rem; font-size: 1rem; font-weight: bold;">
+                            pdf/reference.md</p>
+                        <div class="code-block"
+                            style="padding: 1rem; border: 2px solid rgba(224, 175, 104, 0.5); border-radius: 8px; max-height: 16vh; overflow-y: auto;">
+                            <pre
+                                style="margin: 0; font-family: monospace; font-size: clamp(0.5rem, 0.75vw, 0.7rem); line-height: 1.5; color: #a9b1d6; white-space: pre-wrap;"><span style="color:#c0caf5;font-weight:bold;"><span class="lang-en"># PDF Processing Advanced Reference</span><span class="lang-de"># Erweiterte PDF-Verarbeitungsreferenz</span><span class="lang-cn"># PDF 处理高级参考</span></span>
+
+<span class="lang-en">This document contains advanced PDF processing
+features, detailed examples, and additional
+libraries not covered in the main skill
+instructions.</span><span class="lang-de">Dieses Dokument enthält erweiterte
+PDF-Verarbeitungsfunktionen, detaillierte Beispiele
+und zusätzliche Bibliotheken, die in den Hauptanweisungen
+des Skills nicht behandelt werden.</span><span class="lang-cn">本文档包含高级 PDF 处理特性、详细示例
+以及主要技能说明中未涵盖的附加库。</span>
+
+<span style="color:#c0caf5;font-weight:bold;"><span class="lang-en">## pypdfium2 Library (Apache/BSD License)</span><span class="lang-de">## pypdfium2 Bibliothek (Apache/BSD-Lizenz)</span><span class="lang-cn">## pypdfium2 库 (Apache/BSD 许可证)</span></span>
+
+<span style="color:#c0caf5;font-weight:bold;"><span class="lang-en">### Overview</span><span class="lang-de">### Überblick</span><span class="lang-cn">### 概述</span></span>
+<span class="lang-en">pypdfium2 is a Python binding for PDFium
+(Chromium's PDF library). It's excellent for
+fast PDF rendering, image generation, and
+serves as ...</span><span class="lang-de">pypdfium2 ist eine Python-Anbindung für PDFium
+(Chromiums PDF-Bibliothek). Es eignet sich hervorragend
+für schnelles PDF-Rendering, Bilderstellung und
+dient als ...</span><span class="lang-cn">pypdfium2 是 PDFium (Chromium 的 PDF 库) 
+的 Python 绑定。它非常适合快速渲染 PDF、
+生成图像，并作为...</span></pre>
+                        </div>
+                    </div>
+
+                    <!-- pdf/forms.md -->
+                    <div class="ref-panel" id="s5-panel-forms">
+                        <p style="color: #e0af68; margin-bottom: 0.4rem; font-size: 1rem; font-weight: bold;">
+                            pdf/forms.md</p>
+                        <div class="code-block"
+                            style="padding: 1rem; border: 2px solid rgba(224, 175, 104, 0.5); border-radius: 8px; max-height: 32vh; overflow-y: auto;">
+                            <pre
+                                style="margin: 0; font-family: monospace; font-size: clamp(0.5rem, 0.75vw, 0.7rem); line-height: 1.5; color: #a9b1d6; white-space: pre-wrap;"><span class="lang-en">If you need to fill out a PDF form, first check
+to see if the PDF has fillable form fields.
+Run this script from this file's directory:
+  <span class="syntax-string">`python scripts/check_fillable_fields &lt;file.pdf&gt;`</span>
+
+<span style="color:#c0caf5;font-weight:bold;"># Fillable fields</span>
+If the PDF has fillable form fields:
+- Run this script from this file's directory:
+  <span class="syntax-string">`python <span id="s5-link-script">scripts/extract_fields.py</span>
+  &lt;input.pdf&gt; &lt;fields.json&gt;`</span></span><span class="lang-de">Wenn Sie ein PDF-Formular ausfüllen müssen, überprüfen Sie zunächst,
+ob das PDF ausfüllbare Formularfelder enthält.
+Führen Sie dieses Skript aus dem Verzeichnis dieser Datei aus:
+  <span class="syntax-string">`python scripts/check_fillable_fields &lt;file.pdf&gt;`</span>
+
+<span style="color:#c0caf5;font-weight:bold;"># Ausfüllbare Felder</span>
+Wenn das PDF ausfüllbare Formularfelder enthält:
+- Führen Sie dieses Skript aus dem Verzeichnis dieser Datei aus:
+  <span class="syntax-string">`python <span id="s5-link-script">scripts/extract_fields.py</span>
+  &lt;input.pdf&gt; &lt;fields.json&gt;`</span></span><span class="lang-cn">如果需要填写 PDF 表单，首先请检查
+该 PDF 是否具有可填写的表单字段。
+请在当前文件目录下运行此脚本：
+  <span class="syntax-string">`python scripts/check_fillable_fields &lt;file.pdf&gt;`</span>
+
+<span style="color:#c0caf5;font-weight:bold;"># 可填写的表单字段</span>
+如果 PDF 具有可填写的表单字段：
+- 在当前文件目录下运行此脚本：
+  <span class="syntax-string">`python <span id="s5-link-script">scripts/extract_fields.py</span>
+  &lt;input.pdf&gt; &lt;fields.json&gt;`</span></span>
+
+...</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 3: Python script panel -->
+                <div style="padding-top: 2rem;">
+                    <!-- pdf/scripts/extract_fields.py -->
+                    <div class="ref-panel" id="s5-panel-script">
+                        <p style="color: #7dcfff; margin-bottom: 0.4rem; font-size: 1rem; font-weight: bold;">
+                            pdf/scripts/extract_fields.py</p>
+                        <div class="code-block"
+                            style="padding: 1rem; border: 2px solid rgba(125, 207, 255, 0.4); border-radius: 8px;">
+                            <pre
+                                style="margin: 0; font-family: monospace; font-size: clamp(0.5rem, 0.75vw, 0.7rem); line-height: 1.5; color: #a9b1d6; white-space: pre-wrap;"><span class="syntax-keyword">from</span> pypdf <span class="syntax-keyword">import</span> PdfReader
+
+<span class="syntax-keyword">def</span> <span style="color:#7aa2f7;">write_field_info</span>(pdf_path: <span class="syntax-string">str</span>, output_path: <span class="syntax-string">str</span>):
+    <span class="syntax-string">"""<span class="lang-en">Extract form fields from PDF and store as JSON.</span><span class="lang-de">Formularfelder aus PDF extrahieren und als JSON speichern.</span><span class="lang-cn">从 PDF 中提取表单字段并存储为 JSON。</span>"""</span>
+    reader = PdfReader(pdf_path)
+    fields = get_fields(reader)
+    <span class="syntax-keyword">with</span> <span style="color:#7aa2f7;">open</span>(output_path, <span class="syntax-string">"w"</span>) <span class="syntax-keyword">as</span> f:
+        json.dump(fields, f)
+
+<span class="syntax-comment"># ... omitted ...</span>
+
+<span class="syntax-keyword">if</span> __name__ == <span class="syntax-string">"__main__"</span>:
+    <span class="syntax-keyword">if</span> <span style="color:#7aa2f7;">len</span>(sys.argv) != <span style="color:#ff9e64;">3</span>:
+        <span style="color:#7aa2f7;">print</span>(<span class="syntax-string">f"Usage: python {sys.argv[0]}
+        &lt;pdf_path&gt; &lt;output_json_path&gt;"</span>)
+        sys.exit(<span style="color:#ff9e64;">1</span>)
+    write_field_info(sys.argv[<span style="color:#ff9e64;">1</span>], sys.argv[<span style="color:#ff9e64;">2</span>])</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG overlay for dynamic arrows -->
+        <svg id="s5-svg"
+            style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;"
+            xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <marker id="arrowhead-ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+                    orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--neon-cyan)" stroke="none" opacity="0.9" />
+                </marker>
+                <marker id="arrowhead-forms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+                    orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--neon-cyan)" stroke="none" opacity="0.9" />
+                </marker>
+                <marker id="arrowhead-script" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+                    orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#7dcfff" stroke="none" opacity="0.9" />
+                </marker>
+            </defs>
+            <path id="s5-path-ref" d="" stroke="var(--neon-cyan)" stroke-width="2" fill="none" opacity="0"
+                marker-end="url(#arrowhead-ref)" style="transition: opacity 0.4s ease 0.1s;" />
+            <path id="s5-path-forms" d="" stroke="var(--neon-cyan)" stroke-width="2" fill="none" opacity="0"
+                marker-end="url(#arrowhead-forms)" style="transition: opacity 0.4s ease 0.1s;" />
+            <path id="s5-path-script" d="" stroke="#7dcfff" stroke-width="2" fill="none" opacity="0"
+                marker-end="url(#arrowhead-script)" style="transition: opacity 0.4s ease 0.1s;" />
+        </svg>
+
+        <div class="slide-number">05 / 08</div>
+
+        <script>
+            (function () {
+                const slide = document.getElementById('slide-5');
+                let step = 0;
+
+                function bentPath(fromEl, toEl) {
+                    const svgEl = document.getElementById('s5-svg');
+                    const svgRect = svgEl.getBoundingClientRect();
+                    const fromRect = fromEl.getBoundingClientRect();
+                    const toRect = toEl.getBoundingClientRect();
+                    const x1 = fromRect.right - svgRect.left;
+                    const y1 = fromRect.top + fromRect.height / 2 - svgRect.top;
+                    const x2 = toRect.left - svgRect.left - 4;
+                    const y2 = toRect.top + toRect.height / 2 - svgRect.top;
+                    const mx = (x1 + x2) / 2;
+                    return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+                }
+
+                function getVisibleLink(id) {
+                    const els = document.querySelectorAll(`[id="${id}"]`);
+                    for (let el of els) {
+                        if (el.offsetParent !== null) return el;
+                    }
+                    return els[0] || document.getElementById(id);
+                }
+
+                function toggleAllLinks(id, force) {
+                    document.querySelectorAll(`[id="${id}"]`).forEach(el => el.classList.toggle('active', force));
+                }
+
+                function drawArrows() {
+                    document.getElementById('s5-path-ref').setAttribute('d',
+                        bentPath(getVisibleLink('s5-link-ref'), document.getElementById('s5-panel-ref')));
+                    document.getElementById('s5-path-forms').setAttribute('d',
+                        bentPath(getVisibleLink('s5-link-forms'), document.getElementById('s5-panel-forms')));
+                    if (step >= 3) {
+                        document.getElementById('s5-path-script').setAttribute('d',
+                            bentPath(getVisibleLink('s5-link-script'), document.getElementById('s5-panel-script')));
+                    }
+                }
+
+                function applyStep(s) {
+                    toggleAllLinks('s5-link-ref', s >= 1);
+                    document.getElementById('s5-panel-ref').classList.toggle('visible', s >= 1);
+                    document.getElementById('s5-path-ref').style.opacity = s >= 1 ? '1' : '0';
+
+                    toggleAllLinks('s5-link-forms', s >= 2);
+                    document.getElementById('s5-panel-forms').classList.toggle('visible', s >= 2);
+                    document.getElementById('s5-path-forms').style.opacity = s >= 2 ? '1' : '0';
+
+                    // Step 3: highlight extract_fields.py in forms panel, reveal Python code
+                    toggleAllLinks('s5-link-script', s >= 3);
+                    document.getElementById('s5-panel-script').classList.toggle('visible', s >= 3);
+                    document.getElementById('s5-path-script').style.opacity = s >= 3 ? '1' : '0';
+
+                    if (s >= 1) requestAnimationFrame(() => requestAnimationFrame(drawArrows));
+                }
+
+                slide.addEventListener('click', function (e) {
+                    if (!slide.classList.contains('visible')) return;
+                    step = Math.min(step + 1, 3);
+                    applyStep(step);
+                    e.stopPropagation();
+                });
+
+                new MutationObserver(function () {
+                    if (!slide.classList.contains('visible')) { step = 0; applyStep(0); }
+                }).observe(slide, { attributes: true, attributeFilter: ['class'] });
+
+                window.addEventListener('resize', function () { if (step > 0) drawArrows(); });
+            })();
+        </script>
+    </section>
+
+    <!-- Slide 6: Context Window Animation -->
+
+    <section class="slide" id="slide-7">
+        <style>
+            #slide-7 .ctx-box {
+                opacity: 0;
+                transform: translateY(10px);
+                transition: opacity 0.45s ease, transform 0.45s ease;
+                pointer-events: none;
+            }
+
+            #slide-7 .ctx-box.visible {
+                opacity: 1;
+                transform: translateY(0);
+                pointer-events: auto;
+            }
+
+            #slide-7 .side-label {
+                opacity: 0;
+                transition: opacity 0.45s ease 0.2s;
+                font-size: clamp(0.55rem, 0.75vw, 0.7rem);
+                color: #9ece6a;
+                line-height: 1.4;
+                max-width: 10rem;
+                text-align: right;
+            }
+
+            #slide-7 .side-label.visible {
+                opacity: 1;
+            }
+
+            #slide-7 .side-label.right {
+                text-align: left;
+                color: #a9b1d6;
+            }
+
+            #slide-7 .chip {
+                display: inline-block;
+                background: rgba(0, 240, 255, 0.12);
+                border: 1px solid rgba(0, 240, 255, 0.35);
+                color: var(--neon-cyan);
+                border-radius: 4px;
+                padding: 2px 8px;
+                font-size: clamp(0.6rem, 0.8vw, 0.72rem);
+                font-family: monospace;
+                margin: 2px 3px;
+            }
+
+            #slide-7 .chat-row {
+                display: flex;
+                align-items: flex-start;
+                margin-bottom: 0.35rem;
+            }
+
+            /* Agent reply: right-aligned narrow bubble */
+            #slide-7 .bubble-claude {
+                background: rgba(255, 200, 80, 0.15);
+                border: 1px solid rgba(255, 200, 80, 0.5);
+                color: #e0af68;
+                border-radius: 6px;
+                padding: 0.3rem 0.6rem;
+                font-family: monospace;
+                font-size: clamp(0.52rem, 0.72vw, 0.66rem);
+                line-height: 1.4;
+                margin-left: auto;
+                max-width: 80%;
+            }
+
+            /* Tool use: centered, medium width */
+            #slide-7 .bubble-tool {
+                background: rgba(255, 200, 80, 0.12);
+                border: 1px solid rgba(255, 200, 80, 0.4);
+                color: #e0af68;
+                border-radius: 6px;
+                padding: 0.3rem 0.6rem;
+                font-family: monospace;
+                font-size: clamp(0.52rem, 0.72vw, 0.66rem);
+                line-height: 1.4;
+                margin: 0 auto;
+                max-width: 90%;
+            }
+
+            /* Tool result: full-width, left-anchored */
+            #slide-7 .bubble-result {
+                background: rgba(125, 207, 255, 0.10);
+                border: 1px solid rgba(125, 207, 255, 0.35);
+                color: #7dcfff;
+                border-radius: 6px;
+                padding: 0.3rem 0.6rem;
+                font-family: monospace;
+                font-size: clamp(0.52rem, 0.72vw, 0.66rem);
+                line-height: 1.4;
+                width: 100%;
+            }
+        </style>
+
+        <div class="slide-content">
+            <h2 class="reveal delay-1">
+                <span class="lang-en">Progressive Disclosure in the Context Window</span>
+                <span class="lang-de">Schrittweise Offenlegung im Kontextfenster</span>
+                <span class="lang-cn">上下文窗口的渐进式加载</span>
+            </h2>
+
+            <div class="reveal delay-2"
+                style="display: grid; grid-template-columns: 1fr 1.8fr; gap: 1.5rem; width: 100%; max-width: 1400px; margin-top: 0.6rem; align-items: start;">
+
+                <!-- Left: Level cards -->
+                <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                    <div class="ctx-box" id="s7-card-1"
+                        style="border: 2px solid rgba(0,240,255,0.5); border-radius: 8px; padding: 0.8rem 1rem; background: rgba(0,240,255,0.05);">
+                        <h3 style="margin:0 0 0.2rem 0; color:var(--neon-cyan); font-size:clamp(0.8rem,1vw,0.95rem);">
+                            <span class="lang-en">Level 1: Metadata</span><span class="lang-de">Ebene 1:
+                                Metadaten</span><span class="lang-cn">级别 1：元数据</span>
+                        </h3>
+                        <p
+                            style="margin:0 0 0.2rem 0; color:var(--neon-cyan); font-size:clamp(0.6rem,0.75vw,0.7rem); opacity:0.7;">
+                            <span class="lang-en">Loaded at Startup</span><span class="lang-de">Beim Start
+                                geladen</span><span class="lang-cn">启动时加载</span>
+                        </p>
+                        <p style="margin:0; font-size:clamp(0.6rem,0.75vw,0.7rem); color:#a9b1d6; line-height:1.4;">
+                            <span class="lang-en">YAML
+                                frontmatter mapping <code style="color:var(--neon-cyan)">name</code> → <code
+                                    style="color:var(--neon-cyan)">description</code>. tells agent what the skill does.
+                                <strong>Cost: Minimal</strong> — hundreds of skills can coexist.</span><span
+                                class="lang-de">YAML
+                                Frontmatter-Zuordnung <code style="color:var(--neon-cyan)">name</code> → <code
+                                    style="color:var(--neon-cyan)">description</code>. Teilt dem Agenten mit, was der
+                                Skill macht.
+                                <strong>Kosten: Minimal</strong> — Hunderte von Skills können koexistieren.</span><span
+                                class="lang-cn">YAML
+                                前置数据映射 <code style="color:var(--neon-cyan)">name</code> → <code
+                                    style="color:var(--neon-cyan)">description</code>。告诉智能体该技能的作用。
+                                <strong>成本：极低</strong> — 数百个技能可以共存。</span>
+                        </p>
+                    </div>
+                    <div class="ctx-box" id="s7-card-2"
+                        style="border: 2px solid rgba(100,200,80,0.6); border-radius: 8px; padding: 0.8rem 1rem; background: rgba(100,200,80,0.05);">
+                        <h3 style="margin:0 0 0.2rem 0; color:#9ece6a; font-size:clamp(0.8rem,1vw,0.95rem);">
+                            <span class="lang-en">Level 2: Instructions</span><span class="lang-de">Ebene 2:
+                                Anweisungen</span><span class="lang-cn">级别 2：指令</span>
+                        </h3>
+                        <p
+                            style="margin:0 0 0.2rem 0; color:#9ece6a; font-size:clamp(0.6rem,0.75vw,0.7rem); opacity:0.7;">
+                            <span class="lang-en">Loaded when Triggered</span><span class="lang-de">Bei Auslösung
+                                geladen</span><span class="lang-cn">触发时加载</span>
+                        </p>
+                        <p style="margin:0; font-size:clamp(0.6rem,0.75vw,0.7rem); color:#a9b1d6; line-height:1.4;">
+                            <span class="lang-en">The
+                                main <code style="color:#9ece6a;">SKILL.md</code>. Read into the context window via
+                                <code style="color:#9ece6a;">cat</code> only when a user task matches the
+                                metadata.</span><span class="lang-de">Die
+                                hauptsächliche <code style="color:#9ece6a;">SKILL.md</code>. Wird über <code
+                                    style="color:#9ece6a;">cat</code> nur dann in das Kontextfenster gelesen, wenn eine
+                                Benutzeraufgabe mit den Metadaten übereinstimmt.</span><span class="lang-cn">主要的 <code
+                                    style="color:#9ece6a;">SKILL.md</code> 文件。仅当用户任务与元数据匹配时，才通过 <code
+                                    style="color:#9ece6a;">cat</code> 读入上下文窗口。</span>
+                        </p>
+                    </div>
+                    <div class="ctx-box" id="s7-card-3"
+                        style="border: 2px solid rgba(240,80,80,0.5); border-radius: 8px; padding: 0.8rem 1rem; background: rgba(240,80,80,0.05);">
+                        <h3 style="margin:0 0 0.2rem 0; color:#f87171; font-size:clamp(0.8rem,1vw,0.95rem);">
+                            <span class="lang-en">Level 3: Resources</span><span class="lang-de">Ebene 3:
+                                Ressourcen</span><span class="lang-cn">级别 3：资源</span>
+                        </h3>
+                        <p
+                            style="margin:0 0 0.2rem 0; color:#f87171; font-size:clamp(0.6rem,0.75vw,0.7rem); opacity:0.7;">
+                            <span class="lang-en">Loaded as Needed</span><span class="lang-de">Bei Bedarf
+                                geladen</span><span class="lang-cn">按需加载</span>
+                        </p>
+                        <p style="margin:0; font-size:clamp(0.6rem,0.75vw,0.7rem); color:#a9b1d6; line-height:1.4;">
+                            <span class="lang-en">Database schemas, extensive docs, or deterministic scripts. Accessed
+                                individually only when
+                                the task requires it.</span><span class="lang-de">Datenbankschemata, umfangreiche
+                                Dokumente oder deterministische Skripte. Werden nur dann einzeln aufgerufen,
+                                wenn die Aufgabe dies erfordert.</span><span class="lang-cn">数据库架构、详尽的文档或确定性脚本。仅在
+                                任务需要时才单独访问。</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: context window -->
+                <div style="display: flex; align-items: flex-start; gap: 0.6rem;">
+
+                    <!-- Left labels + arrows -->
+                    <div style="display: flex; align-items: flex-start; gap: 0.3rem;">
+                        <div
+                            style="display: flex; flex-direction: column; align-items: flex-end; gap: 0; padding-top: 2.8rem;">
+                            <div class="side-label" id="s7-lbl-skills" style="max-width:9rem; color:var(--neon-cyan);">
+                                <span class="lang-en">Short snippets from<br>each Skill appended<br>to the system
+                                    prompt</span>
+                                <span class="lang-de">Kurze Ausschnitte aus<br>jedem Skill hängen<br>an die
+                                    System-Prompt an</span>
+                                <span class="lang-cn">从各个技能提取的<br>简短片段被附加到<br>系统提示词中</span>
+                            </div>
+                            <div class="side-label" id="s7-lbl-user"
+                                style="max-width:9rem; margin-top:0.8rem; color:var(--neon-cyan);">
+                                <span class="lang-en">Initial message<br>from user</span>
+                                <span class="lang-de">Anfängliche Nachricht<br>vom Benutzer</span>
+                                <span class="lang-cn">来自用户的<br>初始消息</span>
+                            </div>
+                        </div>
+                        <div
+                            style="display: flex; flex-direction: column; align-items: center; gap: 2.2rem; padding-top: 3.2rem;">
+                            <span id="s7-arr-skills"
+                                style="opacity:0; color:var(--neon-cyan); transition: opacity 0.4s ease 0.3s;">→</span>
+                            <span id="s7-arr-user"
+                                style="opacity:0; color:var(--neon-cyan); transition: opacity 0.4s ease 0.3s;">→</span>
+                        </div>
+                    </div>
+
+                    <!-- Context window panel + inline right labels -->
+                    <div style="flex:1; display:flex; flex-direction:column; gap:0.4rem;">
+                        <div
+                            style="border: 2px solid rgba(160,160,200,0.3); border-radius: 10px; padding: 0.7rem; background: rgba(255,255,255,0.03);">
+                            <p
+                                style="color:#a9b1d6; font-size:clamp(0.68rem,0.85vw,0.8rem); font-weight:bold; margin:0 0 0.5rem 0; text-align:center;">
+                                <span class="lang-en">Context Window</span><span
+                                    class="lang-de">Kontextfenster</span><span class="lang-cn">上下文窗口</span>
+                            </p>
+
+                            <!-- Row 1: blue box (spacer on right) -->
+                            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+                                <div class="ctx-box" id="s7-box-blue"
+                                    style="flex:1; padding:0; overflow:hidden; border-radius:6px;">
+                                    <!-- System Prompt top area (blue-tinted) -->
+                                    <div style="background:rgba(59,130,246,0.12); padding:0.5rem 0.7rem;">
+                                        <p
+                                            style="color:#60a5fa; font-size:clamp(0.58rem,0.75vw,0.7rem); margin:0 0 0.35rem 0; font-weight:bold;">
+                                            <span class="lang-en">Agent's System Prompt</span><span
+                                                class="lang-de">System Prompt des Agenten</span><span
+                                                class="lang-cn">智能体的系统提示词</span>
+                                        </p>
+                                        <div>
+                                            <span class="chip">bigquery</span><span class="chip">docx</span><span
+                                                class="chip">nda-review</span><span class="chip">pdf</span><span
+                                                class="chip">pptx</span><span class="chip"
+                                                style="opacity:0.6;">...</span><span class="chip">xlsx</span>
+                                        </div>
+                                    </div>
+                                    <hr style="border:none; border-top:2px solid rgba(160,160,200,0.5); margin:0;">
+                                    <!-- User message area (neutral) -->
+                                    <div style="padding:0.4rem 0.7rem;">
+                                        <div
+                                            style="background:rgba(160,160,200,0.1); border:1px solid rgba(160,160,200,0.3); border-radius:5px; padding:0.3rem 0.5rem; color:#9ece6a; font-family:monospace; font-size:clamp(0.52rem,0.7vw,0.65rem);">
+                                            <span class="lang-en">User: Fill out this PDF based on what you know about
+                                                me<br>Attached: /mnt/uploads/order_form.pdf</span><span
+                                                class="lang-de">User: Fülle dieses PDF basierend auf dem aus, was du
+                                                über mich weißt<br>Angehängt: /mnt/uploads/order_form.pdf</span><span
+                                                class="lang-cn">User: 请根据您对我的了解填写此 PDF<br>附件：
+                                                /mnt/uploads/order_form.pdf</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="min-width:9rem;"></div>
+                            </div>
+
+                            <!-- Row 2: green box + trigger label inline -->
+                            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+                                <div class="ctx-box" id="s7-box-green" style="flex:1; padding:0.4rem 0.7rem;">
+                                    <div class="chat-row">
+                                        <div class="bubble-claude"><span class="lang-en">Agent: Certainly! I'll use the
+                                                PDF Skill to help</span><span class="lang-de">Agent: Sicherlich! Ich
+                                                werde den PDF-Skill verwenden, um zu helfen</span><span
+                                                class="lang-cn">Agent: 没问题！我将使用 PDF 技能来提供帮助</span></div>
+                                    </div>
+                                    <div class="chat-row">
+                                        <div class="bubble-tool"><span class="lang-en">Tool use:</span><span
+                                                class="lang-de">Werkzeugnutzung:</span><span
+                                                class="lang-cn">工具调用：</span> Bash(<span style="color:#ffe066;">"cat
+                                                /mnt/skills/pdf/SKILL.md"</span>)</div>
+                                    </div>
+                                    <div class="chat-row">
+                                        <div class="bubble-result"><span class="lang-en">Tool result:</span><span
+                                                class="lang-de">Werkzeugergebnis:</span><span
+                                                class="lang-cn">工具结果：</span> &#123;stdout: <span
+                                                style="color:#9ece6a;">"...<span class="lang-en">contents of the
+                                                    SKILL.md file</span><span class="lang-de">Inhalt der
+                                                    SKILL.md-Datei</span><span class="lang-cn">SKILL.md
+                                                    文件的内容</span>..."</span>&#125;</div>
+                                    </div>
+                                </div>
+                                <div style="min-width:9rem; display:flex; flex-direction:column; gap:0.2rem;">
+                                    <span id="s7-arr-skill"
+                                        style="opacity:0; color:#9ece6a; font-size:0.9rem; transition: opacity 0.4s ease 0.2s;">←</span>
+                                    <div class="side-label right" id="s7-lbl-skill"
+                                        style="color:#9ece6a; max-width:9rem;"><span class="lang-en">Claude decides to
+                                            "trigger"<br>the PDF
+                                            Skill by reading it</span><span class="lang-de">Claude beschließt, den
+                                            PDF-Skill<br>durch Lesen "auszulösen"</span><span class="lang-cn">Claude
+                                            决定通过读取来"触发"<br>PDF 技能</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: red box + follows-reference label inline -->
+                            <div style="display:flex; align-items:center; gap:0.5rem;">
+                                <div class="ctx-box" id="s7-box-red" style="flex:1; padding:0.4rem 0.7rem;">
+                                    <div class="chat-row">
+                                        <div class="bubble-tool"><span class="lang-en">Tool use:</span><span
+                                                class="lang-de">Werkzeugnutzung:</span><span
+                                                class="lang-cn">工具调用：</span> Bash(<span style="color:#ffe066;">"cat
+                                                /mnt/skills/pdf/forms.md"</span>)</div>
+                                    </div>
+                                    <div class="chat-row">
+                                        <div class="bubble-result"><span class="lang-en">Tool result:</span><span
+                                                class="lang-de">Werkzeugergebnis:</span><span
+                                                class="lang-cn">工具结果：</span> &#123;stdout: <span
+                                                style="color:#9ece6a;">"...<span class="lang-en">contents of the
+                                                    forms.md file</span><span class="lang-de">Inhalt der
+                                                    forms.md-Datei</span><span class="lang-cn">forms.md
+                                                    文件的内容</span>..."</span>&#125;</div>
+                                    </div>
+                                </div>
+                                <div style="min-width:9rem; display:flex; flex-direction:column; gap:0.2rem;">
+                                    <span id="s7-arr-forms"
+                                        style="opacity:0; color:#f87171; font-size:0.9rem; transition: opacity 0.4s ease 0.2s;">←</span>
+                                    <div class="side-label right" id="s7-lbl-forms"
+                                        style="color:#f87171; max-width:9rem;"><span class="lang-en">Claude follows the
+                                            reference from
+                                            SKILL.md to forms.md</span><span class="lang-de">Claude folgt der Referenz
+                                            von
+                                            SKILL.md zu forms.md</span><span class="lang-cn">Claude 遵循从 SKILL.md
+                                            到 forms.md 的引用</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="slide-number">06 / 08</div>
+
+
+        <script>
+            (function () {
+                const slide = document.getElementById('slide-7');
+                let step = 0;
+
+                function applyStep(s) {
+                    // Step 1: Level 1 card + blue box + left labels/arrows
+                    document.getElementById('s7-card-1').classList.toggle('visible', s >= 1);
+                    document.getElementById('s7-box-blue').classList.toggle('visible', s >= 1);
+                    document.getElementById('s7-lbl-skills').classList.toggle('visible', s >= 1);
+                    document.getElementById('s7-lbl-user').classList.toggle('visible', s >= 1);
+                    document.getElementById('s7-arr-skills').style.opacity = s >= 1 ? '1' : '0';
+                    document.getElementById('s7-arr-user').style.opacity = s >= 1 ? '1' : '0';
+
+                    // Step 2: Level 2 card + green box + right label
+                    document.getElementById('s7-card-2').classList.toggle('visible', s >= 2);
+                    document.getElementById('s7-box-green').classList.toggle('visible', s >= 2);
+                    document.getElementById('s7-arr-skill').style.opacity = s >= 2 ? '1' : '0';
+                    document.getElementById('s7-lbl-skill').classList.toggle('visible', s >= 2);
+
+                    // Step 3: Level 3 card + red box + right label
+                    document.getElementById('s7-card-3').classList.toggle('visible', s >= 3);
+                    document.getElementById('s7-box-red').classList.toggle('visible', s >= 3);
+                    document.getElementById('s7-arr-forms').style.opacity = s >= 3 ? '1' : '0';
+                    document.getElementById('s7-lbl-forms').classList.toggle('visible', s >= 3);
+                }
+
+                slide.addEventListener('click', function (e) {
+                    if (!slide.classList.contains('visible')) return;
+                    step = Math.min(step + 1, 3);
+                    applyStep(step);
+                    e.stopPropagation();
+                });
+
+                new MutationObserver(function () {
+                    if (!slide.classList.contains('visible')) { step = 0; applyStep(0); }
+                }).observe(slide, { attributes: true, attributeFilter: ['class'] });
+            })();
+        </script>
+    </section>
+
+
+    <!-- Slide 8: Code Execution Ecosystem -->
+    <section class="slide" id="slide-8">
+        <div class="slide-content">
+            <h2 class="reveal delay-1">
+                <span class="lang-en">CODE EXECUTION</span>
+                <span class="lang-de">CODE-AUSFÜHRUNG</span>
+                <span class="lang-cn">代码执行</span>
+            </h2>
+
+            <div class="grid-2">
+                <div class="reveal delay-2">
+                    <p>
+                        <span class="lang-en">Skills operate within a secure virtual machine environment where AI Agent
+                            has terminal access.</span>
+                        <span class="lang-de">Skills arbeiten in einer sicheren virtuellen Maschinenumgebung, in der der
+                            KI-Agent Terminalzugang hat.</span>
+                        <span class="lang-cn">技能在安全的虚拟机环境中运行，AI 智能体具有该环境的终端访问权限。</span>
+                    </p>
+                    <ul class="bullet-list" style="margin-top: var(--element-gap);">
+                        <li><strong><span class="lang-en">Determinism:</span><span
+                                    class="lang-de">Determinismus:</span><span class="lang-cn">确定性：</span></strong>
+                            <span class="lang-en">LLMs are stochastic; code is purely deterministic. Use python scripts
+                                for math, sorting, or complex regex.</span><span class="lang-de">LLMs sind stochastisch;
+                                Code ist rein deterministisch. Verwenden Sie Python-Skripte für Mathematik, Sortierung
+                                oder komplexe Regex.</span><span
+                                class="lang-cn">大语言模型是随机的；代码则是纯粹确定性的。对数学计算、排序或复杂的正则表达式使用 python 脚本。</span>
+                        </li>
+                        <li><strong><span class="lang-en">Token Efficiency:</span><span
+                                    class="lang-de">Token-Effizienz:</span><span class="lang-cn">Token
+                                    效率：</span></strong> <span class="lang-en">Code in the skill directory is executed
+                                natively. Only the <em>output</em> (stdout/stderr) is sent to the LLM.</span><span
+                                class="lang-de">Code im Skill-Verzeichnis wird nativ ausgeführt. Nur die
+                                <em>Ausgabe</em> (stdout/stderr) wird an das LLM gesendet.</span><span
+                                class="lang-cn">技能目录中的代码会在原生环境中执行。只有<em>输出结果</em> (stdout/stderr) 会被发送给大语言模型。</span>
+                        </li>
+                        <li><strong><span class="lang-en">Filesystem Navigation:</span><span
+                                    class="lang-de">Dateisystem-Navigation:</span><span
+                                    class="lang-cn">文件系统导航：</span></strong> <span class="lang-en">AI agent uses standard
+                                bash commands (<code style="color:var(--neon-cyan)">cat</code>, <code
+                                    style="color:var(--neon-cyan)">ls</code>) to browse skill directories.</span><span
+                                class="lang-de">KI-Agent verwendet Standard-Bash-Befehle (<code
+                                    style="color:var(--neon-cyan)">cat</code>, <code
+                                    style="color:var(--neon-cyan)">ls</code>), um Skill-Verzeichnisse zu
+                                durchsuchen.</span><span class="lang-cn">AI 智能体使用标准 bash 命令（<code
+                                    style="color:var(--neon-cyan)">cat</code>，<code
+                                    style="color:var(--neon-cyan)">ls</code>）浏览技能目录。</span></li>
+                    </ul>
+                </div>
+
+                <div class="card card-green reveal delay-3">
+                    <h3>
+                        <span class="lang-en">Workflow Example: PDF</span>
+                        <span class="lang-de">Workflow-Beispiel: PDF</span>
+                        <span class="lang-cn">工作流示例：PDF</span>
+                    </h3>
+                    <p><span class="lang-en">1. User provides a PDF.</span><span class="lang-de">1. Benutzer stellt ein
+                            PDF zur Verfügung.</span><span class="lang-cn">1. 用户提供一份 PDF 文件。</span></p>
+                    <p><span class="lang-en">2. AI agent reads <code
+                                style="color:var(--text-secondary)">pdf-skill/SKILL.md</code>.</span><span
+                            class="lang-de">2. KI-Agent liest <code
+                                style="color:var(--text-secondary)">pdf-skill/SKILL.md</code>.</span><span
+                            class="lang-cn">2. AI 智能体读取 <code
+                                style="color:var(--text-secondary)">pdf-skill/SKILL.md</code>。</span></p>
+                    <p><span class="lang-en">3. Instructions tell AI agent to execute <code
+                                style="color:var(--neon-green)">python extract_text.py doc.pdf</code>.</span><span
+                            class="lang-de">3. Anweisungen weisen den KI-Agenten an, <code
+                                style="color:var(--neon-green)">python extract_text.py doc.pdf</code>
+                            auszuführen.</span><span class="lang-cn">3. 指令告诉 AI 智能体执行 <code
+                                style="color:var(--neon-green)">python extract_text.py doc.pdf</code>。</span></p>
+                    <p><span class="lang-en">4. AI agent receives only the extracted text, bypassing the need to
+                            natively parse raw binary PDFs.</span><span class="lang-de">4. KI-Agent erhält nur den
+                            extrahierten Text, wodurch das native Parsen roher binärer PDFs entfällt.</span><span
+                            class="lang-cn">4. AI 智能体仅接收提取出的文本，无需直接解析原始二进制 PDF。</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">07 / 08</div>
+    </section>
+
+    <!-- Slide 8: Open-Source Skills & Security -->
+    <section class="slide" id="slide-8">
+        <div class="slide-content">
+            <h2 class="reveal delay-1">
+                <span class="lang-en">Open-Source & Security</span>
+                <span class="lang-de">Open-Source & Sicherheit</span>
+                <span class="lang-cn">开源生态与安全规范</span>
+            </h2>
+
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr; align-items: stretch;">
+                <div class="card reveal delay-2">
+                    <h3
+                        style="color: var(--neon-cyan); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="lang-en">The Open-Source Ecosystem</span>
+                        <span class="lang-de">Das Open-Source-Ökosystem</span>
+                        <span class="lang-cn">开源技能生态</span>
+                    </h3>
+                    <ul class="bullet-list">
+                        <li><strong><span class="lang-en">Official Templates:</span><span class="lang-de">Offizielle
+                                    Vorlagen:</span><span class="lang-cn">官方模板：</span></strong> <span
+                                class="lang-en">Anthropic provides a repository of tested skills for standard
+                                operations: <a href="https://github.com/anthropics/skills/"
+                                    style="color:var(--neon-cyan); display:block; margin-top:0.25rem;">https://github.com/anthropics/skills/</a></span><span
+                                class="lang-de">Anthropic bietet ein Repository mit
+                                getesteten Skills für Standardoperationen: <a
+                                    href="https://github.com/anthropics/skills/"
+                                    style="color:var(--neon-cyan); display:block; margin-top:0.25rem;">https://github.com/anthropics/skills/</a></span><span
+                                class="lang-cn">Anthropic 提供了针对标准操作的已测试技能仓库：<a
+                                    href="https://github.com/anthropics/skills/"
+                                    style="color:var(--neon-cyan); display:block; margin-top:0.25rem;">https://github.com/anthropics/skills/</a></span>
+                            <ul class="bullet-list" style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                                <li><strong><span class="lang-en">Skill Creator:</span><span class="lang-de">Skill
+                                            Creator:</span><span class="lang-cn">Skill Creator：</span></strong> <span
+                                        class="lang-en">Use the built-in
+                                        skill-creator to develop and package new skills that extend agent
+                                        capabilities.</span><span class="lang-de">Verwenden Sie den integrierten
+                                        skill-creator, um neue Skills zu entwickeln und zu verpacken, die
+                                        Agentenfunktionen
+                                        erweitern.</span><span class="lang-cn">使用内置的 skill-creator
+                                        开发和打包新技能，扩展智能体的各项功能。</span></li>
+                            </ul>
+                        </li>
+                        <li><strong><span class="lang-en">Open-Source Skills Resources:</span><span
+                                    class="lang-de">Open-Source-Skills-Ressourcen:</span><span class="lang-cn">开源 skills
+                                    资源：</span></strong> <span class="lang-en">Explore community-contributed skills and
+                                tools: <a href="https://skills.sh/"
+                                    style="color:var(--neon-cyan); display:block; margin-top:0.25rem;">https://skills.sh/</a></span><span
+                                class="lang-de">Entdecken Sie von der Community beigetragene Skills und Tools: <a
+                                    href="https://skills.sh/"
+                                    style="color:var(--neon-cyan); display:block; margin-top:0.25rem;">https://skills.sh/</a></span><span
+                                class="lang-cn">探索社区贡献的技能和工具：<a href="https://skills.sh/"
+                                    style="color:var(--neon-cyan); display:block; margin-top:0.25rem;">https://skills.sh/</a></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card card-red reveal delay-3">
+                    <h3 style="color: #f87171; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="lang-en">Security Constraints</span>
+                        <span class="lang-de">Sicherheitseinschränkungen</span>
+                        <span class="lang-cn">安全执行规范</span>
+                    </h3>
+                    <ul class="bullet-list" style="font-size: 0.85em; gap: 0.6rem;">
+                        <li><strong><span class="lang-en">1. Prompt Engineering:</span><span class="lang-de">1.
+                                    Prompt-Engineering:</span><span class="lang-cn">1. 提示词工程隔离：</span></strong> <span
+                                class="lang-en">Use clear delimiters and post-prompting to strictly isolate system
+                                instructions from external data, reducing direct/indirect injection risks.</span><span
+                                class="lang-de">Verwenden Sie klare Trennzeichen und Post-Prompting, um
+                                Systemanweisungen strikt von externen Daten zu isolieren und Injektionsrisiken zu
+                                verringern.</span><span
+                                class="lang-cn">使用明确的分隔符和指令后置，将系统预设与用户输入/外部数据严格隔开，降低直接和间接注入风险。</span></li>
+                        <li><strong><span class="lang-en">2. Architecture & Least Privilege:</span><span
+                                    class="lang-de">2. Architektur & geringstes Privileg:</span><span class="lang-cn">2.
+                                    架构层最小权限：</span></strong> <span class="lang-en">Implement fine-grained tool control,
+                                credential isolation, and execute code entirely within secure, sandboxed environments
+                                (Docker/VMs).</span><span class="lang-de">Implementieren Sie feingranulare
+                                Tool-Kontrolle und führen Sie Code vollständig in sicheren Sandbox-Umgebungen
+                                (Docker/VMs) aus.</span><span class="lang-cn">细粒度的工具与凭证控制。允许运行代码的工具必须在安全的隔离沙箱环境（如
+                                Docker、轻量级虚拟机）中执行。</span></li>
+                        <li><strong><span class="lang-en">3. Human-in-the-Loop (HITL):</span><span class="lang-de">3.
+                                    Human-in-the-Loop (HITL):</span><span class="lang-cn">3. 执行层人工介入：</span></strong>
+                            <span class="lang-en">Require explicit human confirmation before executing high-risk,
+                                sensitive autonomous decisions (data deletion, transfers).</span><span
+                                class="lang-de">Fordern Sie eine ausdrückliche menschliche Bestätigung, bevor Sie
+                                risikoreiche autonome Entscheidungen (Löschung, Transfers) ausführen.</span><span
+                                class="lang-cn">对于涉及资金、数据删除等敏感高位动作，不能完全信任自主决策，必须等待人类明确“确认”后才能执行。</span>
+                        </li>
+                        <li><strong><span class="lang-en">4. I/O Sanitization & Validation:</span><span
+                                    class="lang-de">4. E/A-Bereinigung & Validierung:</span><span class="lang-cn">4.
+                                    监控层输入输出净化：</span></strong> <span class="lang-en">Filter inputs for known injection
+                                patterns and strictly validate generated tool parameters via code logic prior to
+                                execution.</span><span class="lang-de">Filtern Sie Eingaben nach Injektionsmustern und
+                                validieren Sie generierte Tool-Parameter vor der Ausführung streng über
+                                Code-Logik.</span><span
+                                class="lang-cn">在处理外部数据前过滤已知注入特征，并在执行前提下，通过传统代码逻辑严格验证生成的工具参数是否合法可行。</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">08 / 08</div>
+    </section>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.progressBar = document.getElementById('progress-bar');
+                this.navDotsContainer = document.getElementById('nav-dots');
+
+                this.currentSlideIndex = 0;
+                this.totalSlides = this.slides.length;
+                this.isScrolling = false;
+
+                this.init();
+            }
+
+            init() {
+                this.createNavDots();
+                this.setupIntersectionObserver();
+                this.setupEventListeners();
+                this.updateProgress();
+            }
+
+            createNavDots() {
+                this.slides.forEach((_, index) => {
+                    const dot = document.createElement('div');
+                    dot.className = `dot ${index === 0 ? 'active' : ''}`;
+                    dot.addEventListener('click', () => this.scrollToSlide(index));
+                    this.navDotsContainer.appendChild(dot);
+                });
+            }
+
+            setupIntersectionObserver() {
+                const options = {
+                    root: null,
+                    rootMargin: '-10% 0px',
+                    threshold: 0.5
+                };
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            // Update current index based on which slide is mostly visible
+                            const index = Array.from(this.slides).indexOf(entry.target);
+                            this.currentSlideIndex = index;
+                            this.updateProgress();
+                        }
+                    });
+                }, options);
+
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            setupEventListeners() {
+                // Keyboard Navigation
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+                        e.preventDefault();
+                        this.navigate(1);
+                    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        this.navigate(-1);
+                    }
+                });
+
+                // Window resize (ensure snap alignment isn't lost)
+                window.addEventListener('resize', () => {
+                    clearTimeout(this.resizeTimer);
+                    this.resizeTimer = setTimeout(() => {
+                        this.scrollToSlide(this.currentSlideIndex);
+                    }, 100);
+                });
+            }
+
+            navigate(direction) {
+                if (this.isScrolling) return;
+
+                const newIndex = this.currentSlideIndex + direction;
+                if (newIndex >= 0 && newIndex < this.totalSlides) {
+                    this.scrollToSlide(newIndex);
+                }
+            }
+
+            scrollToSlide(index) {
+                this.isScrolling = true;
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+                this.currentSlideIndex = index;
+                this.updateProgress();
+
+                // Release scroll lock after animation
+                setTimeout(() => {
+                    this.isScrolling = false;
+                }, 800);
+            }
+
+            updateProgress() {
+                const progress = ((this.currentSlideIndex) / (this.totalSlides - 1)) * 100;
+                this.progressBar.style.width = `${progress}%`;
+
+                // Update dots
+                const dots = this.navDotsContainer.querySelectorAll('.dot');
+                dots.forEach((dot, index) => {
+                    if (index === this.currentSlideIndex) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new SlidePresentation();
+            // Force visible on first slide immediately
+            document.getElementById('slide-1').classList.add('visible');
+        });
+    </script>
+</body>
+
+</html>
